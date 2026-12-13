@@ -331,6 +331,12 @@
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   }
+  /* hard corners — no rounding on surfaces or controls */
+  .chart-card,.board,.test,.method,.sheet,.empty-state,.preview,.result-btn,.btn,.chip,
+  .search,.local-badge,.count,.pill,.icon-btn,.effort,.mcell .av,.card-model .av,
+  .test-num,.bar,.bar i,.mini-bar,.close,.stat,.checkrow .mk,.shot-wrap img,.shot-empty,
+  .form-error,.toast,.preview .pv-open,.test-id p code,input,select,textarea,
+  .card,.chart-body{border-radius:0}
 </style>
 </head>
 <body>
@@ -714,7 +720,7 @@ function renderBars(rows){
     const val=Math.max(0,Math.min(100,a.pct));
     const yy=y(val);
     const color=a.model.color||'#49e6d4';
-    s+=`<rect x="${cx-bw/2}" y="${yy}" width="${bw}" height="${Math.max(1,T+ph-yy)}" rx="4" fill="${color}" opacity=".93"><title>${esc(a.model.name)} ${esc(a.model.effort||'')}: ${val}%</title></rect>`;
+    s+=`<rect x="${cx-bw/2}" y="${yy}" width="${bw}" height="${Math.max(1,T+ph-yy)}" fill="${color}" opacity=".93"><title>${esc(a.model.name)} ${esc(a.model.effort||'')}: ${val}%</title></rect>`;
     s+=`<text x="${cx}" y="${yy-9}" text-anchor="middle" fill="#e6f2f5" font-size="13" font-weight="600">${val}<tspan font-size="9" fill="#86a0b1">%</tspan></text>`;
     const labelY=T+ph+13;
     s+=`<g transform="rotate(-38 ${cx} ${labelY})">`;
