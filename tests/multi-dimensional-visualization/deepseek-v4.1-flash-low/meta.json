@@ -1,0 +1,86 @@
+{
+  "modelId": "flash-low",
+  "result": "10/10",
+  "sub": "checks passed",
+  "score": 10,
+  "max": 10,
+  "time": 21.4,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": 683934,
+  "errors": 2,
+  "cost": 7.95,
+  "screenshot": "tests/multi-dimensional-visualization/deepseek-v4.1-flash-low/result.png",
+  "link": "tests/multi-dimensional-visualization/deepseek-v4.1-flash-low/result.html",
+  "details": [
+    {
+      "label": "Loads with zero JS exceptions",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Covers 3D→2D through 6D→5D",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Draggable timeline / scrubbing",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Play / pause control",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Speed control (0.25×–2×)",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Loop toggle",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Live r = √(R² − d²) mathematics",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Zero external network requests",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "No horizontal overflow at 390 px",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "At least four rendered graphics",
+      "pass": true,
+      "value": "PASS"
+    }
+  ],
+  "stats": [
+    {
+      "label": "Full session",
+      "value": "46.9m"
+    },
+    {
+      "label": "Assistant steps",
+      "value": "160"
+    },
+    {
+      "label": "Tokens in / out",
+      "value": "528k / 53k"
+    },
+    {
+      "label": "Deliverable size",
+      "value": "53 KB"
+    }
+  ],
+  "notes": ""
+}

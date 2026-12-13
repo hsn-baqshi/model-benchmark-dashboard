@@ -1,0 +1,56 @@
+{
+  "modelId": "flash-nothink",
+  "result": "PASS",
+  "sub": "390 / 390 px",
+  "score": 1,
+  "max": 1,
+  "time": 0.3,
+  "timeUnit": "s",
+  "timeLabel": "ttft",
+  "tokens": 0,
+  "errors": 0,
+  "cost": 0,
+  "screenshot": "tests/responsive-layout/deepseek-v4.1-flash-nothink/result.png",
+  "link": "tests/responsive-layout/deepseek-v4.1-flash-nothink/result.html",
+  "details": [
+    {
+      "label": "No horizontal overflow",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Correct viewport (390 px)",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Mathematical mode usable",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Grid reflows to one column",
+      "pass": true,
+      "value": "PASS"
+    }
+  ],
+  "stats": [
+    {
+      "label": "Scroll width",
+      "value": "390 px"
+    },
+    {
+      "label": "Viewport",
+      "value": "390 px"
+    },
+    {
+      "label": "Time to first token",
+      "value": "0.3 s"
+    },
+    {
+      "label": "Overflow errors",
+      "value": "0"
+    }
+  ],
+  "notes": ""
+}

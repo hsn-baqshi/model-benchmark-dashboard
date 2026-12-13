@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Model Benchmarks — Local Evaluation Suite</title>
+<style>
+  :root{
+    --bg:#050b12; --bg2:#07121c; --panel:rgba(10,24,36,.82); --panel2:rgba(12,29,43,.7);
+    --line:rgba(126,198,214,.13); --line2:rgba(126,198,214,.08);
+    --ink:#e6f2f5; --muted:#86a0b1; --dim:#5a7486; --faint:#3d5768;
+    --turq:#49e6d4; --gold:#ffc45e; --violet:#b486ff; --blue:#8aa6ff;
+    --good:#4de3a4; --bad:#ff7d7d; --warn:#ffcb66;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:
+      radial-gradient(1100px 620px at 78% -8%,rgba(73,230,212,.09),transparent 62%),
+      radial-gradient(900px 560px at 6% 4%,rgba(180,134,255,.07),transparent 60%),
+      linear-gradient(180deg,#050b12 0%,#040a10 50%,#03080d 100%);
+    color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;min-height:100vh;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:linear-gradient(rgba(126,198,214,.032) 1px,transparent 1px),linear-gradient(90deg,rgba(126,198,214,.032) 1px,transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 78%);
+    -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 78%);
+  }
+  .app{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:0 26px 70px}
+  ::selection{background:rgba(73,230,212,.25)}
+  button{font-family:var(--sans)}
+  input,select,textarea{font-family:var(--sans)}
+
+  header.top{padding:42px 0 26px;border-bottom:1px solid var(--line2)}
+  .eyebrow{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#6f8b9c;display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+  .eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,var(--turq),transparent)}
+  .eyebrow b{color:var(--turq);font-weight:600}
+  h1{margin:16px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(38px,5.2vw,64px);line-height:1.02;letter-spacing:-.02em}
+  h1 em{font-style:italic;color:#bfe9e4}
+  .lede{max-width:660px;margin:15px 0 0;color:var(--muted);font-weight:300;font-size:clamp(13.5px,1.2vw,15.5px);line-height:1.65}
+  .lede b{color:#d6ebee;font-weight:500}
+  .head-grid{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+  .head-stats{display:flex;gap:26px;flex-wrap:wrap;padding-bottom:4px}
+  .hs{min-width:74px}
+  .hs b{display:block;font-family:var(--mono);font-size:22px;font-weight:500;color:#eaf7f8;letter-spacing:-.02em}
+  .hs span{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#5e7889}
+  .hs b i{font-style:normal;color:var(--turq);font-size:13px}
+
+  /* toolbar */
+  .toolbar{
+    position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:12px 0;margin:0 0 4px;background:linear-gradient(180deg,rgba(5,11,18,.97),rgba(5,11,18,.88));
+    border-bottom:1px solid var(--line2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  }
+  .fb-label{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#5e7889;white-space:nowrap}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;flex:1;min-width:220px}
+  .chip{
+    appearance:none;border:1px solid var(--line);background:rgba(12,29,43,.55);color:#a9c3cf;
+    border-radius:100px;padding:6px 12px;font-size:11.5px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;transition:.18s ease;white-space:nowrap;
+  }
+  .chip .swatch{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;flex:none}
+  .chip small{font-size:9px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+  .chip:hover{border-color:rgba(73,230,212,.35);color:#d7edf1;transform:translateY(-1px)}
+  .chip.on{border-color:rgba(73,230,212,.55);background:rgba(73,230,212,.1);color:#e9fffc;box-shadow:0 0 0 1px rgba(73,230,212,.1) inset,0 4px 18px -8px rgba(73,230,212,.5)}
+  .chip.on small{color:#8fded5}
+  .tb-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .btn{
+    appearance:none;cursor:pointer;border-radius:9px;padding:7px 11px;font-size:11px;letter-spacing:.02em;
+    border:1px solid var(--line);background:rgba(12,29,43,.65);color:#a9c3cf;transition:.16s;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn:hover{border-color:rgba(73,230,212,.4);color:#e6fbf8;background:rgba(73,230,212,.07)}
+  .btn.primary{border-color:rgba(73,230,212,.4);background:linear-gradient(180deg,rgba(73,230,212,.16),rgba(73,230,212,.07));color:#e9fffc}
+  .btn.primary:hover{box-shadow:0 6px 20px -10px rgba(73,230,212,.7)}
+  .btn.warn:hover{border-color:rgba(255,125,125,.45);color:#ffbdbd}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .search{
+    display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:9px;
+    background:rgba(12,29,43,.55);padding:0 9px;height:31px;color:#6f8b9c;
+  }
+  .search input{appearance:none;border:0;background:transparent;color:#dcecef;font-size:11.5px;width:132px;outline:none}
+  .search input::placeholder{color:#4f6b7b}
+  .local-badge{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(255,196,94,.3);background:rgba(255,196,94,.07);padding:3px 7px;border-radius:5px;white-space:nowrap}
+  .filter-count{font-family:var(--mono);font-size:10.5px;color:var(--dim);white-space:nowrap}
+  .filter-count b{color:var(--turq);font-weight:500}
+
+  /* board */
+  .board{margin-top:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+  .board-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+  .board-title{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#7f9aab;display:flex;align-items:center;gap:9px}
+  .board-title::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 9px var(--gold)}
+  .board-note{font-size:10.5px;color:var(--faint)}
+  .board-note b{color:#8fa9ba;font-weight:500}
+  .table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .table th{text-align:left;font-size:8.5px;font-weight:600;letter-spacing:.17em;text-transform:uppercase;color:#5c7788;padding:9px 14px;border-bottom:1px solid var(--line2);background:rgba(4,12,19,.35);white-space:nowrap}
+  .table th.num,.table td.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .table th[title]{cursor:help;text-decoration:underline dotted rgba(126,198,214,.35);text-underline-offset:3px}
+  .table td{padding:12px 14px;border-bottom:1px solid rgba(126,198,214,.055);vertical-align:middle}
+  .table tr:last-child td{border-bottom:0}
+  .table tbody tr{transition:background .16s}
+  .table tbody tr:hover{background:rgba(73,230,212,.035)}
+  .rank{font-family:var(--mono);font-size:12px;color:#5f7b8c;width:30px}
+  .rank.gold{color:var(--gold)}
+  .mcell{display:flex;align-items:center;gap:10px;min-width:180px}
+  .mcell .av{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);font-size:10px;font-weight:600;flex:none;border:1px solid rgba(255,255,255,.1)}
+  .mcell .nm{line-height:1.2}
+  .mcell .nm b{display:block;font-weight:500;color:#e2f0f3;font-size:12.5px}
+  .mcell .nm span{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#647f90}
+  .score-cell{display:flex;align-items:center;gap:9px;justify-content:flex-end}
+  .score-cell b{font-family:var(--mono);font-size:14px;color:#eafffb;font-weight:500}
+  .score-cell b small{font-size:10px;color:#5f7b8c;font-weight:400}
+  .bar{width:48px;height:4px;border-radius:3px;background:rgba(126,198,214,.12);overflow:hidden;flex:none}
+  .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#2fbfb4,var(--turq));box-shadow:0 0 8px rgba(73,230,212,.6)}
+  .bar i.warn{background:linear-gradient(90deg,#d99a3a,var(--gold));box-shadow:0 0 8px rgba(255,196,94,.5)}
+  .err{font-family:var(--mono);font-size:11.5px;display:inline-flex;align-items:center;gap:6px}
+  .err i{width:5px;height:5px;border-radius:50%;background:var(--good);box-shadow:0 0 7px var(--good);display:inline-block;font-style:normal}
+  .err.bad i{background:var(--bad);box-shadow:0 0 7px var(--bad)}
+  .err.warn i{background:var(--warn);box-shadow:0 0 7px var(--warn)}
+  .time{font-family:var(--mono);font-size:12px;color:#c5dbe2}
+  .time small{color:#587284;font-size:10px}
+  .cost{font-family:var(--mono);font-size:12px;color:#9db5c2}
+  .runs{font-family:var(--mono);font-size:11px;color:#8fa9ba}
+  .runs b{color:#d9edf1;font-weight:500}
+  .no-data{color:#435e6f;font-family:var(--mono);font-size:11px}
+
+  /* suite + tests */
+  .suite-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:42px 0 0}
+  .suite-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(24px,2.7vw,32px);margin:0;letter-spacing:-.01em}
+  .suite-head p{margin:5px 0 0;color:var(--dim);font-size:12px}
+  .suite-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .count{font-family:var(--mono);font-size:10px;color:#5e7889;letter-spacing:.1em;border:1px solid var(--line);border-radius:100px;padding:5px 11px;white-space:nowrap}
+  .test{margin-top:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(13,31,46,.78),rgba(8,19,29,.82));overflow:hidden;position:relative}
+  .test::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(73,230,212,.4),transparent);opacity:.6}
+  .test-head{padding:19px 20px 17px;border-bottom:1px solid var(--line2);display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  .test-num{font-family:var(--serif);font-size:15px;color:#8fe9df;width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;border:1px solid rgba(73,230,212,.22);background:rgba(73,230,212,.06)}
+  .test-id{flex:1;min-width:220px}
+  .test-kicker{font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;color:#5e7889;margin-bottom:5px}
+  .test-id h3{margin:0;font-size:16.5px;font-weight:500;letter-spacing:-.01em;color:#eaf6f8}
+  .test-id p{margin:6px 0 0;font-size:11.5px;color:#7d97a7;max-width:78ch;line-height:1.55}
+  .test-id p code{font-family:var(--mono);font-size:10.5px;color:#a8d8d2;background:rgba(73,230,212,.06);padding:1px 5px;border-radius:4px;border:1px solid rgba(73,230,212,.1);white-space:nowrap}
+  .test-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:2px}
+  .pill{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#7f9aab;border:1px solid var(--line);border-radius:100px;padding:4px 9px;white-space:nowrap}
+  .pill.gold{color:#e8c583;border-color:rgba(255,196,94,.24);background:rgba(255,196,94,.05)}
+  .pill.turq{color:#8fe5dc;border-color:rgba(73,230,212,.24);background:rgba(73,230,212,.05)}
+  .test-tools{display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding-top:1px}
+  .icon-btn{appearance:none;cursor:pointer;border:1px solid var(--line);background:rgba(12,29,43,.6);color:#7f9aab;border-radius:7px;width:27px;height:27px;display:grid;place-items:center;font-size:12px;transition:.16s;flex:none}
+  .icon-btn:hover{border-color:rgba(73,230,212,.4);color:#dffbf7}
+  .icon-btn.del:hover{border-color:rgba(255,125,125,.4);color:#ffb3b3}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+  .card{padding:16px 16px 15px;border-right:1px solid rgba(126,198,214,.07);position:relative;transition:background .2s;min-width:0}
+  .card:last-child{border-right:0}
+  .card:hover{background:rgba(73,230,212,.03)}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .card-model{display:flex;align-items:center;gap:9px;min-width:0}
+  .card-model .av{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-family:var(--mono);font-size:10px;font-weight:600;flex:none;border:1px solid rgba(255,255,255,.1)}
+  .card-model .nm{min-width:0}
+  .card-model .nm b{display:block;font-size:12px;font-weight:500;color:#dcecef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card-model .nm span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#648090}
+  .effort{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:5px;padding:3px 6px;white-space:nowrap;flex:none}
+  .result-btn{width:100%;appearance:none;cursor:pointer;text-align:left;border-radius:11px;padding:11px 12px;border:1px solid rgba(73,230,212,.2);background:linear-gradient(180deg,rgba(73,230,212,.1),rgba(73,230,212,.035));color:#e9fffc;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:.18s ease;position:relative;overflow:hidden}
+  .result-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.09) 40%,transparent 58%);transform:translateX(-120%);transition:transform .5s}
+  .result-btn:hover{border-color:rgba(73,230,212,.5);background:linear-gradient(180deg,rgba(73,230,212,.16),rgba(73,230,212,.06));transform:translateY(-1px);box-shadow:0 8px 22px -12px rgba(73,230,212,.55)}
+  .result-btn:hover::after{transform:translateX(120%)}
+  .result-btn .rb-main{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .result-btn .rb-main b{font-family:var(--mono);font-size:15px;font-weight:500;letter-spacing:-.01em;white-space:nowrap}
+  .result-btn .rb-main span{font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:#7fbcb6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .result-btn .arrow{font-size:13px;color:#8fe9df;opacity:.8;flex:none;transition:transform .18s}
+  .result-btn:hover .arrow{transform:translateX(3px)}
+  .result-btn.fail{border-color:rgba(255,196,94,.26);background:linear-gradient(180deg,rgba(255,196,94,.11),rgba(255,196,94,.035))}
+  .result-btn.fail .rb-main span{color:#c1a06a}
+  .result-btn.fail .arrow{color:var(--gold)}
+  .result-btn.empty{border-style:dashed;border-color:rgba(126,198,214,.22);background:transparent;color:#7893a3}
+  .result-btn.empty .rb-main b{font-family:var(--sans);font-size:12px;font-weight:400}
+  .result-btn.empty .rb-main span{color:#587284}
+  .result-btn.empty:hover{border-color:rgba(73,230,212,.45);background:rgba(73,230,212,.04);color:#c8f4ee}
+  .card-foot{display:flex;justify-content:space-between;align-items:center;gap:4px 8px;margin-top:10px;font-family:var(--mono);font-size:9.5px;color:#5d7889;flex-wrap:wrap}
+  .card-foot .k{display:flex;align-items:center;gap:5px}
+  .card-foot .k b{color:#a9c3cf;font-weight:500}
+  .card-foot .k.tokb b{color:#bfd3de}
+  .card-foot .k.errb b{color:#ff9c9c}
+  .mini-bar{height:3px;border-radius:2px;background:rgba(126,198,214,.1);overflow:hidden;margin-top:10px}
+  .mini-bar i{display:block;height:100%;background:linear-gradient(90deg,#2fbfb4,var(--turq));box-shadow:0 0 7px rgba(73,230,212,.5);transition:width .4s}
+  .empty-state{padding:38px 20px;text-align:center;color:#5e7889;font-size:12.5px;border:1px dashed rgba(126,198,214,.18);border-radius:18px;margin-top:18px}
+  .empty-state b{display:block;color:#a9c3cf;font-size:15px;font-weight:500;margin-bottom:5px}
+  .empty-state .btn{margin-top:14px}
+
+  /* method/footer */
+  .method{margin-top:26px;border:1px solid var(--line);border-radius:16px;background:rgba(9,22,33,.66);padding:18px 20px}
+  .method h4{margin:0 0 10px;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#7f9aab;font-weight:600}
+  .method-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .method-grid div{font-size:11px;color:#6f8b9c;line-height:1.55}
+  .method-grid b{display:block;color:#a9c3cf;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px;font-weight:500}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line2);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:10px;color:#476171;letter-spacing:.04em}
+  footer b{color:#6f8b9c;font-weight:500}
+
+  /* modal */
+  .modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(2,7,11,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .modal.open{display:flex;animation:fade .2s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .sheet{width:min(1120px,100%);max-height:92vh;overflow:auto;border:1px solid rgba(126,198,214,.24);border-radius:18px;background:linear-gradient(180deg,#0a1b28,#07131d);box-shadow:0 40px 120px -30px #000;animation:rise .25s cubic-bezier(.2,.8,.2,1)}
+  @keyframes rise{from{transform:translateY(14px) scale(.99);opacity:0}to{transform:none;opacity:1}}
+  .sheet.small{width:min(620px,100%)}
+  .sheet-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:14px;padding:16px 18px;border-bottom:1px solid var(--line);background:rgba(8,20,30,.96);backdrop-filter:blur(12px)}
+  .sheet-head .mh{flex:1;min-width:0}
+  .sheet-head h3{margin:0;font-size:16px;font-weight:500;color:#eaf6f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sheet-head p{margin:3px 0 0;font-size:10.5px;color:#6f8b9c;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .close{appearance:none;border:1px solid var(--line);background:rgba(12,29,43,.8);color:#a9c3cf;width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:15px;line-height:1;display:grid;place-items:center;transition:.16s;flex:none}
+  .close:hover{border-color:rgba(255,125,125,.4);color:#ffb3b3}
+  .sheet-body{display:grid;grid-template-columns:1.55fr .95fr;gap:0}
+  .shot-wrap{padding:14px;border-right:1px solid var(--line2);background:rgba(2,8,12,.35)}
+  .shot-wrap img{width:100%;border-radius:10px;border:1px solid rgba(126,198,214,.16);display:block;background:#02070b}
+  .shot-cap{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:9.5px;color:#4f6b7b;font-family:var(--mono);flex-wrap:wrap}
+  .detail{padding:18px 18px 20px}
+  .detail h4{margin:0 0 9px;font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:#5e7889;font-weight:600}
+  .detail h4:not(:first-child){margin-top:16px}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+  .stat{border:1px solid var(--line2);border-radius:10px;padding:9px 10px;background:rgba(10,25,37,.6)}
+  .stat b{display:block;font-family:var(--mono);font-size:16px;font-weight:500;color:#e6f5f7;letter-spacing:-.01em}
+  .stat span{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#5e7889}
+  .checklist{display:flex;flex-direction:column;gap:6px}
+  .checkrow{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#a4bcc8;padding:5px 0;border-bottom:1px solid rgba(126,198,214,.05)}
+  .checkrow:last-child{border-bottom:0}
+  .checkrow .mk{width:14px;height:14px;border-radius:4px;display:grid;place-items:center;font-size:9px;flex:none;font-family:var(--mono)}
+  .checkrow .mk.ok{background:rgba(77,227,164,.13);color:var(--good);border:1px solid rgba(77,227,164,.25)}
+  .checkrow .mk.no{background:rgba(255,125,125,.12);color:var(--bad);border:1px solid rgba(255,125,125,.3)}
+  .checkrow .lbl{flex:1}
+  .checkrow .val{font-family:var(--mono);font-size:9.5px;color:#5f7b8c}
+  .detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .open-live{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:#8fe9df;text-decoration:none;border-bottom:1px solid rgba(73,230,212,.35);padding-bottom:1px;transition:.16s}
+  .open-live:hover{color:#d9fffb;border-color:#8fe9df}
+  .notes{margin-top:12px;font-size:11.5px;color:#8fa9ba;line-height:1.6;border-left:2px solid rgba(73,230,212,.25);padding-left:10px;white-space:pre-wrap}
+  .shot-empty{aspect-ratio:16/10;border:1px dashed rgba(126,198,214,.2);border-radius:10px;display:grid;place-items:center;color:#4f6b7b;font-size:11px;text-align:center;padding:20px}
+
+  /* forms */
+  .form{padding:18px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#5e7889;font-weight:600}
+  .field input,.field select,.field textarea{
+    appearance:none;border:1px solid var(--line);border-radius:8px;background:rgba(7,17,26,.8);
+    color:#dcecef;font-size:12px;padding:8px 10px;outline:none;transition:.16s;width:100%;
+  }
+  .field textarea{resize:vertical;min-height:62px;line-height:1.5}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(73,230,212,.45);box-shadow:0 0 0 3px rgba(73,230,212,.08)}
+  .field small{font-size:9.5px;color:#4f6b7b;line-height:1.4}
+  .form-row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line2);flex-wrap:wrap}
+  .form-error{display:none;color:#ff9c9c;font-size:11px;margin-top:10px;border:1px solid rgba(255,125,125,.25);background:rgba(255,125,125,.06);border-radius:8px;padding:7px 10px}
+  .form-error.on{display:block}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);z-index:200;background:rgba(10,28,40,.97);border:1px solid rgba(73,230,212,.4);color:#dffbf7;font-size:12px;padding:10px 16px;border-radius:10px;box-shadow:0 18px 50px -20px #000;opacity:0;pointer-events:none;transition:.25s}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:1120px){
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .card:nth-child(2){border-right:0}
+    .card:nth-child(1),.card:nth-child(2){border-bottom:1px solid rgba(126,198,214,.07)}
+    .method-grid{grid-template-columns:repeat(2,1fr)}
+    .table th:nth-child(5),.table td:nth-child(5){display:none}
+  }
+  @media (max-width:900px){
+    .sheet-body{grid-template-columns:1fr}
+    .shot-wrap{border-right:0;border-bottom:1px solid var(--line2)}
+  }
+  @media (max-width:760px){
+    .app{padding:0 14px 50px}
+    header.top{padding-top:30px}
+    .head-stats{gap:18px}
+    .board-head{padding:13px 14px}
+    .toolbar{gap:9px;padding:10px 0}
+    .fb-label{width:100%}
+    .search{flex:1}
+    .search input{width:100%}
+    .tb-actions{width:100%}
+    .tb-actions .btn{flex:1;justify-content:center}
+    .filter-count{width:100%;text-align:right}
+    .test-head{padding:15px 14px}
+    .cards{grid-template-columns:1fr}
+    .card{border-right:0;border-bottom:1px solid rgba(126,198,214,.07);padding:14px}
+    .card:last-child{border-bottom:0}
+    .method-grid{grid-template-columns:1fr 1fr;gap:12px}
+    .table th,.table td{padding-left:10px;padding-right:10px}
+    .mcell{min-width:0}
+    .table th:nth-child(3),.table td:nth-child(3){display:none}
+    .table th:nth-child(8),.table td:nth-child(8){display:none}
+    .table th:nth-child(9),.table td:nth-child(9){display:none}
+    .form-grid{grid-template-columns:1fr}
+    .form-row-3{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:440px){
+    h1{font-size:36px}
+    .eyebrow{font-size:8px;letter-spacing:.17em;gap:7px}
+    .head-stats{gap:14px;width:100%}
+    .hs b{font-size:19px}
+    .method-grid{grid-template-columns:1fr}
+    .stat-grid{grid-template-columns:1fr 1fr}
+    .rank{width:22px}
+    .table th,.table td{padding-left:8px;padding-right:8px}
+    .score-cell .bar{display:none}
+    .table th:nth-child(6),.table td:nth-child(6){display:none}
+    .test-id p code{white-space:normal}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="eyebrow"><b>LOCAL EVAL</b> · BENCHMARK SUITE <span style="color:#3d5768">/</span> <span id="suite-updated">—</span></div>
+    <div class="head-grid">
+      <div>
+        <h1>Model <em>Benchmarks</em></h1>
+        <p class="lede">A reusable board for comparing models across tasks. Every test uses the same prompt for every model; each result opens its evidence. Add tests and runs in-app, or edit <b>benchmark-data.js</b>.</p>
+      </div>
+      <div class="head-stats" id="head-stats"></div>
+    </div>
+  </header>
+
+  <div class="toolbar" aria-label="Filters and data tools">
+    <span class="fb-label">Filter by model</span>
+    <div class="chips" id="chips"></div>
+    <label class="search" title="Search tests">
+      <span aria-hidden="true">⌕</span>
+      <input id="search" type="search" placeholder="Search tests…" autocomplete="off"/>
+    </label>
+    <div class="tb-actions">
+      <button class="btn primary" id="btn-new-test">＋ New test</button>
+      <button class="btn" id="btn-import">Import</button>
+      <button class="btn" id="btn-export">Export</button>
+      <button class="btn warn" id="btn-reset" style="display:none">Reset</button>
+    </div>
+    <span class="local-badge" id="local-badge" style="display:none">local edits</span>
+    <span class="filter-count" id="filter-count"></span>
+  </div>
+
+  <section class="board" aria-label="Leaderboard">
+    <div class="board-head">
+      <div class="board-title">Leaderboard · all tests</div>
+      <div class="board-note">Ranked by <b>weighted score</b>, then <b>build time</b></div>
+    </div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Model</th>
+          <th>Runs</th>
+          <th class="num" title="Sum of points earned divided by points available across every test with a run. Points are entered manually per result.">Score</th>
+          <th class="num">Build</th>
+          <th class="num" title="Average recorded time per run, converted to seconds">Time / task</th>
+          <th class="num" title="Total tokens consumed divided by the number of runs that recorded tokens">Tokens / task</th>
+          <th class="num">Errors</th>
+          <th class="num">Cost</th>
+        </tr>
+      </thead>
+      <tbody id="board-body"></tbody>
+    </table>
+  </section>
+
+  <div class="suite-head">
+    <div>
+      <h2>Test suite</h2>
+      <p>Each test lists every tested model. Missing results can be added at any time.</p>
+    </div>
+    <div class="suite-right">
+      <span class="count" id="suite-count"></span>
+      <button class="btn" id="btn-new-test-2">＋ New test</button>
+    </div>
+  </div>
+
+  <div id="tests"></div>
+
+  <section class="method">
+    <h4>Methodology</h4>
+    <div class="method-grid" id="method-grid"></div>
+  </section>
+
+  <footer>
+    <span><b>Model Benchmarks</b> · local, offline evaluation board</span>
+    <span id="foot-stamp"></span>
+  </footer>
+</div>
+
+<!-- detail modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="mh"><h3 id="modal-title"></h3><p id="modal-sub"></p></div>
+      <button class="close" id="modal-close" aria-label="Close result">✕</button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<!-- form modal -->
+<div class="modal" id="editor" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+  <div class="sheet small">
+    <div class="sheet-head">
+      <div class="mh"><h3 id="editor-title"></h3><p id="editor-sub"></p></div>
+      <button class="close" id="editor-close" aria-label="Close editor">✕</button>
+    </div>
+    <div id="editor-body"></div>
+  </div>
+</div>
+
+<input type="file" id="import-file" accept=".json,.js,application/json,text/javascript" hidden/>
+<div class="toast" id="toast"></div>
+
+<script src="benchmark-data.js"></script>
+<script>
+const STORE_KEY = 'model-benchmark-data-v1';
+const BASE = window.BENCH_BASE;
+let DATA = loadData();
+const state = { models:new Set(DATA.models.map(m=>m.id)), q:'' };
+
+function clone(x){ return JSON.parse(JSON.stringify(x)); }
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(d && Array.isArray(d.models) && Array.isArray(d.tests)) return d;
+    }
+  }catch(e){}
+  return clone(BASE);
+}
+function isLocal(){ try{ return !!localStorage.getItem(STORE_KEY); }catch(e){ return false; } }
+function saveData(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }
+  catch(e){ toast('Could not save locally'); }
+}
+function uid(prefix){ return prefix+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function modelById(id){ return DATA.models.find(m=>m.id===id); }
+function initial(m){
+  const base = (m.name||'?').replace(/[^A-Za-z0-9]/g,'');
+  if(/^GLM/i.test(base)) return 'GL';
+  const eff = (m.effort||'').toLowerCase();
+  return 'D'+(eff.includes('max')?'M':eff.includes('no')?'N':eff.includes('low')?'L':'X');
+}
+function fmtDuration(v,unit){
+  if(v==null || v==='' || isNaN(+v)) return '—';
+  v=+v;
+  if(unit==='ms') return Math.round(v)+' ms';
+  if(unit==='s') return v.toFixed(1)+' s';
+  if(unit==='min'){
+    if(v<1) return Math.round(v*60)+'s';
+    if(v<60) return v.toFixed(1)+'m';
+    return Math.floor(v/60)+'h '+Math.round(v%60)+'m';
+  }
+  return String(v);
+}
+function errCount(r){ return Number(r.errors)||0; }
+function runScore(r){ return Number(r.score)||0; }
+function runMax(r){ return Number(r.max)||0; }
+function runsFor(testId,modelId){ const t=DATA.tests.find(x=>x.id===testId); return t?t.runs.find(r=>r.modelId===modelId):null; }
+function filteredModels(){ return DATA.models.filter(m=>state.models.has(m.id)); }
+function filteredTests(){
+  const q=state.q.trim().toLowerCase();
+  if(!q) return DATA.tests;
+  return DATA.tests.filter(t=>[t.title,t.category,t.prompt,t.metric,(t.tags||[]).join(' ')].join(' ').toLowerCase().includes(q));
+}
+function modelAgg(m){
+  let score=0,max=0,errors=0,cost=0,base=0,runs=0,tokens=0,tokenRuns=0,timeSec=0,timeRuns=0;
+  DATA.tests.forEach(t=>t.runs.forEach(r=>{
+    if(r.modelId!==m.id) return;
+    runs++; score+=runScore(r); max+=runMax(r); errors+=errCount(r); cost+=Number(r.cost)||0;
+    if(r.timeUnit==='min') base+=Number(r.time)||0;
+    if(r.tokens!=null && Number(r.tokens)>0){ tokens+=Number(r.tokens); tokenRuns++; }
+    if(r.time!=null && r.time!=='' && !isNaN(+r.time)){ timeSec+=toSeconds(+r.time,r.timeUnit); timeRuns++; }
+  }));
+  return { model:m, score, max, errors, cost, base, runs, tokens, tokenRuns, timeSec, timeRuns,
+    pct:max?Math.round(score/max*100):null };
+}
+function toSeconds(v,unit){
+  if(unit==='ms') return v/1000;
+  if(unit==='min') return v*60;
+  return v;
+}
+function fmtTokens(n){
+  if(n==null || isNaN(n)) return '—';
+  n=+n;
+  if(n>=1e6) return (n/1e6).toFixed(n>=1e7?0:1)+'M';
+  if(n>=1e3) return (n/1e3).toFixed(n>=1e5?0:1)+'k';
+  return String(Math.round(n));
+}
+function fmtAvgSeconds(sec){
+  if(sec==null || isNaN(sec)) return '—';
+  if(sec<1) return Math.round(sec*1000)+' ms';
+  if(sec<60) return sec.toFixed(sec<10?1:0)+' s';
+  if(sec<3600) return (sec/60).toFixed(sec<600?1:0)+' m';
+  return (sec/3600).toFixed(1)+' h';
+}
+function ranked(){
+  return filteredModels().map(modelAgg).sort((a,b)=>{
+    const pa=a.pct==null?-1:a.pct, pb=b.pct==null?-1:b.pct;
+    if(pb!==pa) return pb-pa;
+    if(a.base!==b.base) return a.base-b.base;
+    return a.cost-b.cost;
+  });
+}
+
+function renderHead(){
+  const tests=filteredTests();
+  const models=filteredModels();
+  let runs=0, score=0, max=0;
+  DATA.tests.forEach(t=>t.runs.forEach(r=>{
+    if(!state.models.has(r.modelId)) return;
+    runs++; score+=runScore(r); max+=runMax(r);
+  }));
+  const pass = max?Math.round(score/max*100):0;
+  document.getElementById('head-stats').innerHTML = `
+    <div class="hs"><b>${models.length}<i>/${DATA.models.length}</i></b><span>Models</span></div>
+    <div class="hs"><b>${tests.length}<i>/${DATA.tests.length}</i></b><span>Tests</span></div>
+    <div class="hs"><b>${runs}</b><span>Runs</span></div>
+    <div class="hs"><b>${max?pass+'%':'—'}</b><span>Pass rate</span></div>`;
+  document.getElementById('suite-updated').textContent = DATA.updated || '—';
+}
+
+function renderChips(){
+  const wrap=document.getElementById('chips'); wrap.innerHTML='';
+  const all=document.createElement('button');
+  all.className='chip'+(state.models.size===DATA.models.length?' on':'');
+  all.innerHTML=`<span class="swatch" style="color:#8fa9ba"></span>All models <small>${DATA.models.length}</small>`;
+  all.onclick=()=>{ state.models=new Set(DATA.models.map(m=>m.id)); sync(); };
+  wrap.appendChild(all);
+  DATA.models.forEach(m=>{
+    const b=document.createElement('button');
+    b.className='chip'+(state.models.has(m.id)?' on':'');
+    b.setAttribute('aria-pressed',state.models.has(m.id));
+    b.innerHTML=`<span class="swatch" style="color:${esc(m.color||'#8fa9ba')}"></span>${esc(m.name)} <small>${esc(m.effort||'')}</small>`;
+    b.onclick=()=>{
+      if(state.models.has(m.id)) state.models.delete(m.id); else state.models.add(m.id);
+      if(state.models.size===0) state.models=new Set(DATA.models.map(x=>x.id));
+      sync();
+    };
+    wrap.appendChild(b);
+  });
+}
+
+function renderBoard(){
+  const rows=ranked();
+  const body=document.getElementById('board-body');
+  if(!rows.length){
+    body.innerHTML=`<tr><td colspan="9" style="text-align:center;color:#5e7889;padding:24px">No models selected. Choose a model above.</td></tr>`;
+    return;
+  }
+  body.innerHTML=rows.map((a,i)=>{
+    const pct=a.pct;
+    return `<tr>
+      <td class="rank ${i===0?'gold':''}">${String(i+1).padStart(2,'0')}</td>
+      <td><div class="mcell">
+        <span class="av" style="color:${esc(a.model.color)};background:${esc(a.model.color)}14;border-color:${esc(a.model.color)}33">${initial(a.model)}</span>
+        <span class="nm"><b>${esc(a.model.name)}</b><span>${esc(a.model.effort||'')}</span></span>
+      </div></td>
+      <td><span class="runs"><b>${a.runs}</b> / ${DATA.tests.length}</span></td>
+      <td class="num"><div class="score-cell">
+        <span class="bar"><i class="${pct!=null&&pct<100?'warn':''}" style="width:${pct==null?0:pct}%"></i></span>
+        <b>${pct==null?'—':pct+'<small>%</small>'}</b>
+      </div></td>
+      <td class="num"><span class="time">${a.base?fmtDuration(a.base,'min'):'—'}</span></td>
+      <td class="num"><span class="time">${a.timeRuns?fmtAvgSeconds(a.timeSec/a.timeRuns):'—'}</span></td>
+      <td class="num"><span class="cost">${a.tokenRuns?fmtTokens(a.tokens/a.tokenRuns):'—'}</span></td>
+      <td class="num"><span class="err ${a.errors?'warn':''}"><i></i>${a.errors}</span></td>
+      <td class="num"><span class="cost">${a.cost?a.cost.toFixed(2):'—'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderTests(){
+  const wrap=document.getElementById('tests');
+  const tests=filteredTests();
+  if(!tests.length){
+    wrap.innerHTML=`<div class="empty-state"><b>No tests match this search</b>Try another term, or create a new test.<br/><button class="btn primary" data-newtest>＋ New test</button></div>`;
+    document.getElementById('suite-count').textContent=`0 / ${DATA.tests.length} tests`;
+    return;
+  }
+  const models=filteredModels();
+  wrap.innerHTML=tests.map((t,ti)=>{
+    const cards=models.length?models.map(m=>{
+      const run=t.runs.find(r=>r.modelId===m.id);
+      if(!run){
+        return `<article class="card">
+          <div class="card-top">
+            <div class="card-model">
+              <span class="av" style="color:${esc(m.color)};background:${esc(m.color)}14;border-color:${esc(m.color)}33">${initial(m)}</span>
+              <span class="nm"><b>${esc(m.name)}</b><span>${esc(m.effort||'')}</span></span>
+            </div>
+            <span class="effort" style="color:${esc(m.color)};background:${esc(m.color)}12;border:1px solid ${esc(m.color)}2e">${esc(m.effort||'')}</span>
+          </div>
+          <button class="result-btn empty" data-addrun="${esc(t.id)}:${esc(m.id)}">
+            <span class="rb-main"><b>＋ Add result</b><span>not run yet</span></span><span class="arrow">→</span>
+          </button>
+          <div class="card-foot"><span class="k">—</span><span class="k">—</span><span class="k">—</span></div>
+        </article>`;
+      }
+      const ok = runMax(run)>0 ? runScore(run)>=runMax(run) : true;
+      const pct = runMax(run)>0 ? Math.round(runScore(run)/runMax(run)*100) : 100;
+      const timeTxt = run.time==null ? '—' : fmtDuration(run.time,run.timeUnit);
+      return `<article class="card">
+        <div class="card-top">
+          <div class="card-model">
+            <span class="av" style="color:${esc(m.color)};background:${esc(m.color)}14;border-color:${esc(m.color)}33">${initial(m)}</span>
+            <span class="nm"><b>${esc(m.name)}</b><span>${esc(m.effort||'')}</span></span>
+          </div>
+          <span class="effort" style="color:${esc(m.color)};background:${esc(m.color)}12;border:1px solid ${esc(m.color)}2e">${esc(m.effort||'')}</span>
+        </div>
+        <button class="result-btn ${ok?'':'fail'}" data-open="${esc(t.id)}:${esc(m.id)}" aria-label="Open result for ${esc(m.name)} ${esc(m.effort||'')} on ${esc(t.title)}">
+          <span class="rb-main"><b>${esc(run.result)}</b><span>${esc(run.sub||t.metric)}</span></span>
+          <span class="arrow">→</span>
+        </button>
+        <div class="card-foot">
+          <span class="k">⏱ <b>${timeTxt}</b> ${esc(run.timeLabel||'')}</span>
+          <span class="k tokb" style="opacity:${run.tokens!=null?1:.5}">◇ <b>${run.tokens!=null?fmtTokens(run.tokens):'—'}</b> tok</span>
+          <span class="k errb" style="opacity:${errCount(run)?1:.55}">⚠ <b>${errCount(run)}</b> err</span>
+        </div>
+        <div class="mini-bar"><i style="width:${pct}%"></i></div>
+      </article>`;
+    }).join(''):`<div class="card"><div class="empty-state" style="border:0;padding:20px">No models selected.</div></div>`;
+    return `<section class="test" id="test-${esc(t.id)}">
+      <div class="test-head">
+        <div class="test-num">${String(ti+1).padStart(2,'0')}</div>
+        <div class="test-id">
+          <div class="test-kicker">${esc(t.category||'Test')}</div>
+          <h3>${esc(t.title)}</h3>
+          <p>${esc(t.prompt)}</p>
+        </div>
+        <div class="test-meta">
+          <span class="pill turq">${esc(t.metric||'Result')}</span>
+          ${(t.tags||[]).map(x=>`<span class="pill">${esc(x)}</span>`).join('')}
+          <span class="pill">${t.runs.length}/${DATA.models.length} runs</span>
+        </div>
+        <div class="test-tools">
+          <button class="icon-btn" data-addrun="${esc(t.id)}:" title="Add a run" aria-label="Add a run to ${esc(t.title)}">＋</button>
+          <button class="icon-btn" data-edittest="${esc(t.id)}" title="Edit test" aria-label="Edit test ${esc(t.title)}">✎</button>
+          <button class="icon-btn del" data-deltest="${esc(t.id)}" title="Delete test" aria-label="Delete test ${esc(t.title)}">✕</button>
+        </div>
+      </div>
+      <div class="cards">${cards}</div>
+    </section>`;
+  }).join('');
+  document.getElementById('suite-count').textContent = `${tests.length} / ${DATA.tests.length} tests · ${DATA.models.length} models`;
+}
+
+function renderMethod(){
+  document.getElementById('method-grid').innerHTML=`
+    <div><b>Score</b>Points are entered manually per result. The leaderboard sums points earned over points available across every test with a run.</div>
+    <div><b>Time / task</b>Average recorded time per run, converted to seconds. Build time sums only runs measured in minutes.</div>
+    <div><b>Tokens / task</b>Total tokens consumed divided by the number of runs that recorded tokens. Enter tokens per result in the run editor.</div>
+    <div><b>Extending</b>Add tests and runs in-app, then Export to replace <b>benchmark-data.js</b>. Results live under <b>tests/&lt;test&gt;/&lt;model&gt;/</b>.</div>`;
+  document.getElementById('foot-stamp').textContent = `Data updated ${DATA.updated||'—'} · ${DATA.models.length} models · ${DATA.tests.length} tests`;
+}
+
+function sync(){
+  renderHead(); renderChips(); renderBoard(); renderTests(); renderMethod();
+  const local=isLocal();
+  document.getElementById('local-badge').style.display=local?'':'none';
+  document.getElementById('btn-reset').style.display=local?'':'none';
+  document.getElementById('filter-count').innerHTML=`<b>${filteredModels().length}</b> of ${DATA.models.length} models shown`;
+}
+
+/* ---------- detail ---------- */
+function openDetail(testId,modelId){
+  const t=DATA.tests.find(x=>x.id===testId);
+  const m=modelById(modelId);
+  const run=t&&t.runs.find(r=>r.modelId===modelId);
+  if(!t||!m||!run) return;
+  document.getElementById('modal-title').textContent=`${t.title} — ${m.name}${m.effort?' ('+m.effort+')':''}`;
+  document.getElementById('modal-sub').textContent=`${m.model||m.name} · ${run.result} · ${run.time==null?'—':fmtDuration(run.time,run.timeUnit)} ${run.timeLabel||''} · ${errCount(run)} errors`;
+  const checks=(run.details||[]).map(d=>`<div class="checkrow"><span class="mk ${d.pass?'ok':'no'}">${d.pass?'✓':'✕'}</span><span class="lbl">${esc(d.label)}</span><span class="val">${esc(d.value||(d.pass?'PASS':'FAIL'))}</span></div>`).join('');
+  const stats=(run.stats||[]).map(s=>`<div class="stat"><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join('');
+  const img = run.screenshot
+    ? `<img src="${esc(run.screenshot)}" alt="Result rendered by ${esc(m.name)}" loading="lazy"/>`
+    : `<div class="shot-empty">No screenshot attached to this run.<br/>Edit the run to add one.</div>`;
+  document.getElementById('sheet-body').innerHTML=`
+    <div class="shot-wrap">${img}
+      <div class="shot-cap"><span>${esc(t.title)}</span><span>${run.screenshot?'captured result':'no image'}</span></div>
+    </div>
+    <div class="detail">
+      <h4>Measured</h4>
+      <div class="stat-grid">
+        <div class="stat"><b>${esc(run.result)}</b><span>${esc(run.sub||t.metric||'Result')}</span></div>
+        <div class="stat"><b>${run.score!=null&&run.max?esc(run.score+' / '+run.max):'—'}</b><span>Score (manual)</span></div>
+        <div class="stat"><b>${run.time==null?'—':fmtDuration(run.time,run.timeUnit)}</b><span>${esc(run.timeLabel||'Time')}</span></div>
+        <div class="stat"><b>${run.tokens!=null?fmtTokens(run.tokens):'—'}</b><span>Tokens consumed</span></div>
+        <div class="stat"><b>${errCount(run)}</b><span>Errors</span></div>
+        <div class="stat"><b>${run.cost!=null?'$'+Number(run.cost).toFixed(2):'—'}</b><span>Cost</span></div>
+      </div>
+      ${checks?`<h4>Checks</h4><div class="checklist">${checks}</div>`:''}
+      ${stats?`<h4>Run profile</h4><div class="stat-grid">${stats}</div>`:''}
+      ${run.notes?`<h4>Notes</h4><div class="notes">${esc(run.notes)}</div>`:''}
+      ${run.link?`<div style="margin-top:14px"><a class="open-live" href="${esc(run.link)}" target="_blank" rel="noopener">Open live result ↗</a></div>`:''}
+      <div class="detail-actions">
+        <button class="btn" data-editrun="${esc(t.id)}:${esc(run.modelId)}">✎ Edit result</button>
+        <button class="btn warn" data-delrun="${esc(t.id)}:${esc(run.modelId)}">Delete</button>
+      </div>
+    </div>`;
+  openModal('modal');
+}
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow='';
+}
+
+/* ---------- forms ---------- */
+function openEditor(){
+  document.getElementById('editor-title').textContent='New test';
+  document.getElementById('editor-sub').textContent='Create the test now; add a result per model afterwards.';
+  document.getElementById('editor-body').innerHTML=`
+    <form class="form" id="test-form">
+      <div class="form-grid">
+        <div class="field full"><label for="f-title">Test title *</label><input id="f-title" required placeholder="e.g. Multi-dimensional visualization"/></div>
+        <div class="field"><label for="f-cat">Category</label><input id="f-cat" placeholder="e.g. Generative build"/></div>
+        <div class="field"><label for="f-metric">Result metric</label><input id="f-metric" placeholder="e.g. Feature contract"/></div>
+        <div class="field full"><label for="f-prompt">Prompt / what it measures *</label><textarea id="f-prompt" required placeholder="The exact prompt given to every model, or the test description."></textarea></div>
+        <div class="field full"><label for="f-tags">Tags</label><input id="f-tags" placeholder="comma separated, e.g. Offline, 60 fps"/><small>Shown as pills on the test header.</small></div>
+      </div>
+      <div class="form-error" id="form-error"></div>
+      <div class="form-actions"><button type="button" class="btn" data-closeeditor>Cancel</button><button class="btn primary" type="submit">Create test</button></div>
+    </form>`;
+  document.getElementById('test-form').onsubmit=e=>{
+    e.preventDefault();
+    const title=document.getElementById('f-title').value.trim();
+    if(!title){ showFormError('Give the test a title.'); return; }
+    const t={
+      id:uid('test'), category:document.getElementById('f-cat').value.trim()||'Test',
+      title, metric:document.getElementById('f-metric').value.trim()||'Result',
+      prompt:document.getElementById('f-prompt').value.trim(),
+      tags:document.getElementById('f-tags').value.split(',').map(s=>s.trim()).filter(Boolean),
+      runs:[]
+    };
+    DATA.tests.push(t); DATA.updated=today();
+    saveData(); closeModal('editor'); sync(); openRun(t.id,''); toast('Test created — add a result for each model.');
+  };
+  openModal('editor');
+}
+
+function openRun(testId,modelId){
+  const t=DATA.tests.find(x=>x.id===testId);
+  if(!t) return;
+  const existing=modelId?t.runs.find(r=>r.modelId===modelId):null;
+  const models=DATA.models;
+  const chosen=modelId||((models.find(m=>!t.runs.some(r=>r.modelId===m.id))||models[0]||{}).id||'');
+  document.getElementById('editor-title').textContent=existing?'Edit result':'Add result';
+  document.getElementById('editor-sub').textContent=t.title;
+  const modelOpts=models.map(m=>`<option value="${esc(m.id)}" ${m.id===chosen?'selected':''}>${esc(m.name)}${m.effort?' — '+esc(m.effort):''}</option>`).join('');
+  const details=(existing&&existing.details?existing.details:[]).map(d=>`${d.label} | ${d.pass?'PASS':'FAIL'}`).join('\n');
+  document.getElementById('editor-body').innerHTML=`
+    <form class="form" id="run-form">
+      <div class="form-grid">
+        <div class="field"><label for="r-model">Model *</label><select id="r-model" ${existing?'disabled':''}>${modelOpts}</select></div>
+        <div class="field"><label for="r-result">Result (button label) *</label><input id="r-result" required value="${esc(existing?existing.result:'')}" placeholder="e.g. 10/10 or 29 ms or PASS"/></div>
+        <div class="field"><label for="r-sub">Result subtitle</label><input id="r-sub" value="${esc(existing?existing.sub:'')}" placeholder="e.g. checks passed"/></div>
+        <div class="field"><label for="r-metric">Metric name</label><input id="r-metric" value="${esc(existing?existing.metric:'')}" placeholder="${esc(t.metric||'Result')}"/></div>
+      </div>
+      <div class="form-row-3" style="margin-top:12px">
+        <div class="field"><label for="r-score">Points earned</label><input id="r-score" type="number" step="any" value="${esc(existing?existing.score:'')}" placeholder="10"/></div>
+        <div class="field"><label for="r-max">Points available</label><input id="r-max" type="number" step="any" value="${esc(existing?existing.max:'')}" placeholder="10"/></div>
+        <div class="field"><label for="r-errors">Errors</label><input id="r-errors" type="number" step="1" value="${esc(existing?existing.errors:0)}"/></div>
+      </div>
+      <div class="form-row-3" style="margin-top:12px">
+        <div class="field"><label for="r-time">Time</label><input id="r-time" type="number" step="any" value="${esc(existing&&existing.time!=null?existing.time:'')}" placeholder="21.4"/></div>
+        <div class="field"><label for="r-unit">Unit</label><select id="r-unit">
+          ${['min','s','ms'].map(u=>`<option value="${u}" ${existing&&existing.timeUnit===u?'selected':''}>${u}</option>`).join('')}
+        </select></div>
+        <div class="field"><label for="r-timelabel">Time label</label><input id="r-timelabel" value="${esc(existing?existing.timeLabel:'build')}" placeholder="build"/></div>
+      </div>
+      <div class="form-row-3" style="margin-top:12px">
+        <div class="field"><label for="r-tokens">Tokens consumed</label><input id="r-tokens" type="number" step="1" value="${esc(existing&&existing.tokens!=null?existing.tokens:'')}" placeholder="684000"/></div>
+        <div class="field"><label for="r-cost">Cost (USD)</label><input id="r-cost" type="number" step="any" value="${esc(existing?existing.cost:'')}" placeholder="0"/></div>
+        <div class="field"><label for="r-shot">Screenshot path</label><input id="r-shot" value="${esc(existing?existing.screenshot:'')}" placeholder="tests/…/result.png"/></div>
+      </div>
+      <div class="field full" style="margin-top:12px"><label for="r-link">Live result link</label><input id="r-link" value="${esc(existing?existing.link:'')}" placeholder="tests/…/result.html"/></div>
+      <div class="field full" style="margin-top:12px"><label for="r-details">Checks — one per line</label><textarea id="r-details" placeholder="Loads with zero errors | PASS&#10;Loop toggle | FAIL">${esc(details)}</textarea><small>Format: <code>Label | PASS</code> or <code>Label | FAIL</code>. Optional.</small></div>
+      <div class="field full" style="margin-top:12px"><label for="r-notes">Notes</label><textarea id="r-notes" placeholder="Anything worth remembering about this run.">${esc(existing?existing.notes:'')}</textarea></div>
+      <div class="form-error" id="form-error"></div>
+      <div class="form-actions">
+        ${existing?`<button type="button" class="btn warn" data-delrunform="${esc(t.id)}:${esc(existing.modelId)}">Delete result</button>`:''}
+        <button type="button" class="btn" data-closeeditor>Cancel</button>
+        <button class="btn primary" type="submit">${existing?'Save changes':'Add result'}</button>
+      </div>
+    </form>`;
+  document.getElementById('run-form').onsubmit=e=>{
+    e.preventDefault();
+    const modelId2=document.getElementById('r-model').value;
+    const result=document.getElementById('r-result').value.trim();
+    if(!result){ showFormError('A result label is required.'); return; }
+    const scoreRaw=document.getElementById('r-score').value;
+    const maxRaw=document.getElementById('r-max').value;
+    const detailsRaw=document.getElementById('r-details').value;
+    const run={
+      modelId:modelId2, result,
+      sub:document.getElementById('r-sub').value.trim(),
+      metric:document.getElementById('r-metric').value.trim()||t.metric,
+      score:scoreRaw===''?null:Number(scoreRaw),
+      max:maxRaw===''?(scoreRaw===''?null:1):Number(maxRaw),
+      time:document.getElementById('r-time').value===''?null:Number(document.getElementById('r-time').value),
+      timeUnit:document.getElementById('r-unit').value,
+      timeLabel:document.getElementById('r-timelabel').value.trim(),
+      errors:Number(document.getElementById('r-errors').value)||0,
+      cost:document.getElementById('r-cost').value===''?null:Number(document.getElementById('r-cost').value),
+      tokens:document.getElementById('r-tokens').value===''?null:Number(document.getElementById('r-tokens').value),
+      screenshot:document.getElementById('r-shot').value.trim(),
+      link:document.getElementById('r-link').value.trim(),
+      notes:document.getElementById('r-notes').value.trim(),
+      details:detailsRaw.split('\n').map(line=>line.trim()).filter(Boolean).map(line=>{
+        const i=line.lastIndexOf('|');
+        const label=(i>=0?line.slice(0,i):line).trim();
+        const val=(i>=0?line.slice(i+1):'PASS').trim();
+        return {label, pass:!/fail|no|false|0/i.test(val), value:val.toUpperCase()};
+      })
+    };
+    const idx=t.runs.findIndex(r=>r.modelId===modelId2);
+    if(idx>=0) t.runs[idx]=run; else t.runs.push(run);
+    DATA.updated=today(); saveData(); closeModal('editor'); sync(); toast(existing?'Result updated':'Result added');
+  };
+  openModal('editor');
+}
+
+function openEditTest(testId){
+  const t=DATA.tests.find(x=>x.id===testId); if(!t) return;
+  document.getElementById('editor-title').textContent='Edit test';
+  document.getElementById('editor-sub').textContent=t.title;
+  document.getElementById('editor-body').innerHTML=`
+    <form class="form" id="test-form">
+      <div class="form-grid">
+        <div class="field full"><label for="f-title">Test title *</label><input id="f-title" required value="${esc(t.title)}"/></div>
+        <div class="field"><label for="f-cat">Category</label><input id="f-cat" value="${esc(t.category||'')}"/></div>
+        <div class="field"><label for="f-metric">Result metric</label><input id="f-metric" value="${esc(t.metric||'')}"/></div>
+        <div class="field full"><label for="f-prompt">Prompt / what it measures *</label><textarea id="f-prompt" required>${esc(t.prompt)}</textarea></div>
+        <div class="field full"><label for="f-tags">Tags</label><input id="f-tags" value="${esc((t.tags||[]).join(', '))}"/></div>
+      </div>
+      <div class="form-error" id="form-error"></div>
+      <div class="form-actions"><button type="button" class="btn" data-closeeditor>Cancel</button><button class="btn primary" type="submit">Save changes</button></div>
+    </form>`;
+  document.getElementById('test-form').onsubmit=e=>{
+    e.preventDefault();
+    t.title=document.getElementById('f-title').value.trim();
+    t.category=document.getElementById('f-cat').value.trim();
+    t.metric=document.getElementById('f-metric').value.trim()||'Result';
+    t.prompt=document.getElementById('f-prompt').value.trim();
+    t.tags=document.getElementById('f-tags').value.split(',').map(s=>s.trim()).filter(Boolean);
+    DATA.updated=today(); saveData(); closeModal('editor'); sync(); toast('Test updated');
+  };
+  openModal('editor');
+}
+
+function showFormError(msg){ const el=document.getElementById('form-error'); if(el){ el.textContent=msg; el.classList.add('on'); } }
+function today(){ return new Date().toISOString().slice(0,10); }
+
+function deleteRun(testId,modelId,fromForm){
+  const t=DATA.tests.find(x=>x.id===testId); if(!t) return;
+  if(!confirm('Delete this result?')) return;
+  t.runs=t.runs.filter(r=>r.modelId!==modelId);
+  DATA.updated=today(); saveData();
+  if(fromForm){ closeModal('editor'); }
+  closeModal('modal'); sync(); toast('Result deleted');
+}
+function deleteTest(testId){
+  const t=DATA.tests.find(x=>x.id===testId); if(!t) return;
+  if(!confirm('Delete "'+t.title+'" and all of its results?')) return;
+  DATA.tests=DATA.tests.filter(x=>x.id!==testId);
+  DATA.updated=today(); saveData(); sync(); toast('Test deleted');
+}
+
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('on');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),2200);
+}
+
+/* import / export / reset */
+function exportData(){
+  const text='/* Benchmark data — generated from the dashboard on '+today()+' */\nwindow.BENCH_BASE = '+
+    JSON.stringify(DATA,null,2)+';\n';
+  const blob=new Blob([text],{type:'text/javascript'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='benchmark-data.js';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('Exported benchmark-data.js');
+}
+function importData(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      let text=String(reader.result).trim();
+      let obj;
+      const m=text.match(/window\.BENCH_BASE\s*=\s*([\s\S]*?);?\s*$/);
+      if(m) obj=JSON.parse(m[1].replace(/;\s*$/,''));
+      else obj=JSON.parse(text);
+      if(!obj||!Array.isArray(obj.models)||!Array.isArray(obj.tests)) throw new Error('Not a benchmark data file');
+      obj.tests.forEach(t=>{ if(!Array.isArray(t.runs)) t.runs=[]; });
+      DATA=obj; DATA.updated=DATA.updated||today();
+      state.models=new Set(DATA.models.map(x=>x.id));
+      saveData(); sync(); toast('Data imported');
+    }catch(e){ alert('Could not import: '+e.message); }
+  };
+  reader.readAsText(file);
+}
+
+/* events */
+document.addEventListener('click',e=>{
+  const open=e.target.closest('[data-open]');
+  if(open){ const [tid,mid]=open.dataset.open.split(':'); openDetail(tid,mid); return; }
+  const add=e.target.closest('[data-addrun]');
+  if(add){ const [tid,mid]=add.dataset.addrun.split(':'); openRun(tid,mid||''); return; }
+  const edt=e.target.closest('[data-edittest]');
+  if(edt){ openEditTest(edt.dataset.edittest); return; }
+  const delt=e.target.closest('[data-deltest]');
+  if(delt){ deleteTest(delt.dataset.deltest); return; }
+  const edr=e.target.closest('[data-editrun]');
+  if(edr){ const [tid,mid]=edr.dataset.editrun.split(':'); closeModal('modal'); openRun(tid,mid); return; }
+  const delr=e.target.closest('[data-delrun]');
+  if(delr){ const [tid,mid]=delr.dataset.delrun.split(':'); deleteRun(tid,mid); return; }
+  const delrf=e.target.closest('[data-delrunform]');
+  if(delrf){ const [tid,mid]=delrf.dataset.delrunform.split(':'); deleteRun(tid,mid,true); return; }
+  if(e.target.closest('[data-closeeditor]')){ closeModal('editor'); return; }
+  if(e.target.closest('[data-newtest]')){ openEditor(); return; }
+});
+document.getElementById('modal-close').onclick=()=>closeModal('modal');
+document.getElementById('editor-close').onclick=()=>closeModal('editor');
+document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal('modal'); });
+document.getElementById('editor').addEventListener('click',e=>{ if(e.target.id==='editor') closeModal('editor'); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal('modal'); closeModal('editor'); } });
+document.getElementById('btn-new-test').onclick=openEditor;
+document.getElementById('btn-new-test-2').onclick=openEditor;
+document.getElementById('btn-export').onclick=exportData;
+document.getElementById('btn-import').onclick=()=>document.getElementById('import-file').click();
+document.getElementById('import-file').onchange=e=>{ const f=e.target.files[0]; if(f) importData(f); e.target.value=''; };
+document.getElementById('btn-reset').onclick=()=>{
+  if(!confirm('Discard local changes and reload the data from benchmark-data.js?')) return;
+  localStorage.removeItem(STORE_KEY); DATA=clone(BASE);
+  state.models=new Set(DATA.models.map(x=>x.id));
+  sync(); toast('Reset to file data');
+};
+document.getElementById('search').addEventListener('input',e=>{ state.q=e.target.value; sync(); });
+
+renderHead(); renderChips(); renderBoard(); renderTests(); renderMethod(); sync();
+</script>
+</body>
+</html>
