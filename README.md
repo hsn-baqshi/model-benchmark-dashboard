@@ -98,7 +98,7 @@ and record the numbers in `meta.json` or through the dashboard editor.
 | `tokens` | Tokens consumed by that run (manual entry) |
 | `errors` | Runtime errors or generation truncations |
 | `cost` | Session cost in USD |
-| `screenshot`, `link` | Paths relative to `index.html` |
+| `screenshot`, `link` | Paths relative to `index.html`; the result button opens `link` directly |
 | `details` | `[{label, pass, value}]` checks |
 | `stats` | `[{label, value}]` extra facts |
 | `notes` | Free text |

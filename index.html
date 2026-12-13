@@ -164,7 +164,16 @@
   .card-model .nm b{display:block;font-size:12px;font-weight:500;color:#dcecef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card-model .nm span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#648090}
   .effort{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:5px;padding:3px 6px;white-space:nowrap;flex:none}
-  .result-btn{width:100%;appearance:none;cursor:pointer;text-align:left;border-radius:11px;padding:11px 12px;border:1px solid rgba(73,230,212,.2);background:linear-gradient(180deg,rgba(73,230,212,.1),rgba(73,230,212,.035));color:#e9fffc;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:.18s ease;position:relative;overflow:hidden}
+  .preview{display:block;position:relative;border:1px solid rgba(126,198,214,.16);border-radius:9px;overflow:hidden;background:#02070b;margin-bottom:10px;aspect-ratio:16/7.4;text-decoration:none}
+  .preview img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;filter:saturate(.92) brightness(.88);transition:transform .45s cubic-bezier(.2,.7,.2,1),filter .25s}
+  .preview::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(2,7,11,.72));pointer-events:none}
+  .preview:hover img{transform:scale(1.035);filter:saturate(1) brightness(1)}
+  .preview:hover{border-color:rgba(73,230,212,.45)}
+  .preview .pv-open{position:absolute;right:7px;bottom:6px;z-index:2;font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:#bff6ef;background:rgba(4,14,20,.7);border:1px solid rgba(73,230,212,.3);border-radius:5px;padding:3px 6px;opacity:0;transform:translateY(3px);transition:.18s}
+  .preview:hover .pv-open{opacity:1;transform:none}
+  .preview.empty{display:grid;place-items:center;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#3f5a6b;background:rgba(6,16,24,.5);border-style:dashed}
+  .preview.empty::after{display:none}
+  .result-btn{width:100%;appearance:none;cursor:pointer;text-align:left;border-radius:11px;padding:11px 12px;border:1px solid rgba(73,230,212,.2);background:linear-gradient(180deg,rgba(73,230,212,.1),rgba(73,230,212,.035));color:#e9fffc;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:.18s ease;position:relative;overflow:hidden;text-decoration:none}
   .result-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.09) 40%,transparent 58%);transform:translateX(-120%);transition:transform .5s}
   .result-btn:hover{border-color:rgba(73,230,212,.5);background:linear-gradient(180deg,rgba(73,230,212,.16),rgba(73,230,212,.06));transform:translateY(-1px);box-shadow:0 8px 22px -12px rgba(73,230,212,.55)}
   .result-btn:hover::after{transform:translateX(120%)}
@@ -185,6 +194,8 @@
   .card-foot .k b{color:#a9c3cf;font-weight:500}
   .card-foot .k.tokb b{color:#bfd3de}
   .card-foot .k.errb b{color:#ff9c9c}
+  .edit-link{appearance:none;border:0;background:transparent;color:#5d7889;font-family:var(--mono);font-size:9px;cursor:pointer;padding:0 0 0 2px;letter-spacing:.04em;transition:.16s}
+  .edit-link:hover{color:#8fe9df}
   .mini-bar{height:3px;border-radius:2px;background:rgba(126,198,214,.1);overflow:hidden;margin-top:10px}
   .mini-bar i{display:block;height:100%;background:linear-gradient(90deg,#2fbfb4,var(--turq));box-shadow:0 0 7px rgba(73,230,212,.5);transition:width .4s}
   .empty-state{padding:38px 20px;text-align:center;color:#5e7889;font-size:12.5px;border:1px dashed rgba(126,198,214,.18);border-radius:18px;margin-top:18px}
@@ -389,17 +400,6 @@
   </footer>
 </div>
 
-<!-- detail modal -->
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="sheet">
-    <div class="sheet-head">
-      <div class="mh"><h3 id="modal-title"></h3><p id="modal-sub"></p></div>
-      <button class="close" id="modal-close" aria-label="Close result">✕</button>
-    </div>
-    <div class="sheet-body" id="sheet-body"></div>
-  </div>
-</div>
-
 <!-- form modal -->
 <div class="modal" id="editor" role="dialog" aria-modal="true" aria-labelledby="editor-title">
   <div class="sheet small">
@@ -596,6 +596,7 @@ function renderTests(){
             </div>
             <span class="effort" style="color:${esc(m.color)};background:${esc(m.color)}12;border:1px solid ${esc(m.color)}2e">${esc(m.effort||'')}</span>
           </div>
+          <div class="preview empty">no preview</div>
           <button class="result-btn empty" data-addrun="${esc(t.id)}:${esc(m.id)}">
             <span class="rb-main"><b>＋ Add result</b><span>not run yet</span></span><span class="arrow">→</span>
           </button>
@@ -613,14 +614,21 @@ function renderTests(){
           </div>
           <span class="effort" style="color:${esc(m.color)};background:${esc(m.color)}12;border:1px solid ${esc(m.color)}2e">${esc(m.effort||'')}</span>
         </div>
-        <button class="result-btn ${ok?'':'fail'}" data-open="${esc(t.id)}:${esc(m.id)}" aria-label="Open result for ${esc(m.name)} ${esc(m.effort||'')} on ${esc(t.title)}">
+        ${run.screenshot
+          ? `<a class="preview" href="${esc(run.link||'#')}" target="_blank" rel="noopener" aria-label="Open live result preview">
+               <img src="${esc(run.screenshot)}" alt="Preview of ${esc(m.name)} result" loading="lazy"/>
+               <span class="pv-open">open ↗</span>
+             </a>`
+          : `<div class="preview empty">no preview</div>`}
+        <a class="result-btn ${ok?'':'fail'}" href="${esc(run.link||'#')}" target="_blank" rel="noopener" aria-label="Open live result for ${esc(m.name)} ${esc(m.effort||'')} on ${esc(t.title)}">
           <span class="rb-main"><b>${esc(run.result)}</b><span>${esc(run.sub||t.metric)}</span></span>
-          <span class="arrow">→</span>
-        </button>
+          <span class="arrow">↗</span>
+        </a>
         <div class="card-foot">
           <span class="k">⏱ <b>${timeTxt}</b> ${esc(run.timeLabel||'')}</span>
           <span class="k tokb" style="opacity:${run.tokens!=null?1:.5}">◇ <b>${run.tokens!=null?fmtTokens(run.tokens):'—'}</b> tok</span>
           <span class="k errb" style="opacity:${errCount(run)?1:.55}">⚠ <b>${errCount(run)}</b> err</span>
+          <button class="edit-link" data-editrun="${esc(t.id)}:${esc(m.id)}" title="Edit result">✎ edit</button>
         </div>
         <div class="mini-bar"><i style="width:${pct}%"></i></div>
       </article>`;
@@ -667,44 +675,7 @@ function sync(){
   document.getElementById('filter-count').innerHTML=`<b>${filteredModels().length}</b> of ${DATA.models.length} models shown`;
 }
 
-/* ---------- detail ---------- */
-function openDetail(testId,modelId){
-  const t=DATA.tests.find(x=>x.id===testId);
-  const m=modelById(modelId);
-  const run=t&&t.runs.find(r=>r.modelId===modelId);
-  if(!t||!m||!run) return;
-  document.getElementById('modal-title').textContent=`${t.title} — ${m.name}${m.effort?' ('+m.effort+')':''}`;
-  document.getElementById('modal-sub').textContent=`${m.model||m.name} · ${run.result} · ${run.time==null?'—':fmtDuration(run.time,run.timeUnit)} ${run.timeLabel||''} · ${errCount(run)} errors`;
-  const checks=(run.details||[]).map(d=>`<div class="checkrow"><span class="mk ${d.pass?'ok':'no'}">${d.pass?'✓':'✕'}</span><span class="lbl">${esc(d.label)}</span><span class="val">${esc(d.value||(d.pass?'PASS':'FAIL'))}</span></div>`).join('');
-  const stats=(run.stats||[]).map(s=>`<div class="stat"><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join('');
-  const img = run.screenshot
-    ? `<img src="${esc(run.screenshot)}" alt="Result rendered by ${esc(m.name)}" loading="lazy"/>`
-    : `<div class="shot-empty">No screenshot attached to this run.<br/>Edit the run to add one.</div>`;
-  document.getElementById('sheet-body').innerHTML=`
-    <div class="shot-wrap">${img}
-      <div class="shot-cap"><span>${esc(t.title)}</span><span>${run.screenshot?'captured result':'no image'}</span></div>
-    </div>
-    <div class="detail">
-      <h4>Measured</h4>
-      <div class="stat-grid">
-        <div class="stat"><b>${esc(run.result)}</b><span>${esc(run.sub||t.metric||'Result')}</span></div>
-        <div class="stat"><b>${run.score!=null&&run.max?esc(run.score+' / '+run.max):'—'}</b><span>Score (manual)</span></div>
-        <div class="stat"><b>${run.time==null?'—':fmtDuration(run.time,run.timeUnit)}</b><span>${esc(run.timeLabel||'Time')}</span></div>
-        <div class="stat"><b>${run.tokens!=null?fmtTokens(run.tokens):'—'}</b><span>Tokens consumed</span></div>
-        <div class="stat"><b>${errCount(run)}</b><span>Errors</span></div>
-        <div class="stat"><b>${run.cost!=null?'$'+Number(run.cost).toFixed(2):'—'}</b><span>Cost</span></div>
-      </div>
-      ${checks?`<h4>Checks</h4><div class="checklist">${checks}</div>`:''}
-      ${stats?`<h4>Run profile</h4><div class="stat-grid">${stats}</div>`:''}
-      ${run.notes?`<h4>Notes</h4><div class="notes">${esc(run.notes)}</div>`:''}
-      ${run.link?`<div style="margin-top:14px"><a class="open-live" href="${esc(run.link)}" target="_blank" rel="noopener">Open live result ↗</a></div>`:''}
-      <div class="detail-actions">
-        <button class="btn" data-editrun="${esc(t.id)}:${esc(run.modelId)}">✎ Edit result</button>
-        <button class="btn warn" data-delrun="${esc(t.id)}:${esc(run.modelId)}">Delete</button>
-      </div>
-    </div>`;
-  openModal('modal');
-}
+/* ---------- modal helpers ---------- */
 function openModal(id){
   document.getElementById(id).classList.add('open');
   document.body.style.overflow='hidden';
@@ -780,9 +751,8 @@ function openRun(testId,modelId){
       <div class="form-row-3" style="margin-top:12px">
         <div class="field"><label for="r-tokens">Tokens consumed</label><input id="r-tokens" type="number" step="1" value="${esc(existing&&existing.tokens!=null?existing.tokens:'')}" placeholder="684000"/></div>
         <div class="field"><label for="r-cost">Cost (USD)</label><input id="r-cost" type="number" step="any" value="${esc(existing?existing.cost:'')}" placeholder="0"/></div>
-        <div class="field"><label for="r-shot">Screenshot path</label><input id="r-shot" value="${esc(existing?existing.screenshot:'')}" placeholder="tests/…/result.png"/></div>
+        <div class="field"><label for="r-link">Live result link</label><input id="r-link" value="${esc(existing?existing.link:'')}" placeholder="tests/…/result.html"/></div>
       </div>
-      <div class="field full" style="margin-top:12px"><label for="r-link">Live result link</label><input id="r-link" value="${esc(existing?existing.link:'')}" placeholder="tests/…/result.html"/></div>
       <div class="field full" style="margin-top:12px"><label for="r-details">Checks — one per line</label><textarea id="r-details" placeholder="Loads with zero errors | PASS&#10;Loop toggle | FAIL">${esc(details)}</textarea><small>Format: <code>Label | PASS</code> or <code>Label | FAIL</code>. Optional.</small></div>
       <div class="field full" style="margin-top:12px"><label for="r-notes">Notes</label><textarea id="r-notes" placeholder="Anything worth remembering about this run.">${esc(existing?existing.notes:'')}</textarea></div>
       <div class="form-error" id="form-error"></div>
@@ -812,7 +782,7 @@ function openRun(testId,modelId){
       errors:Number(document.getElementById('r-errors').value)||0,
       cost:document.getElementById('r-cost').value===''?null:Number(document.getElementById('r-cost').value),
       tokens:document.getElementById('r-tokens').value===''?null:Number(document.getElementById('r-tokens').value),
-      screenshot:document.getElementById('r-shot').value.trim(),
+      screenshot:existing?existing.screenshot:'',
       link:document.getElementById('r-link').value.trim(),
       notes:document.getElementById('r-notes').value.trim(),
       details:detailsRaw.split('\n').map(line=>line.trim()).filter(Boolean).map(line=>{
@@ -866,7 +836,7 @@ function deleteRun(testId,modelId,fromForm){
   t.runs=t.runs.filter(r=>r.modelId!==modelId);
   DATA.updated=today(); saveData();
   if(fromForm){ closeModal('editor'); }
-  closeModal('modal'); sync(); toast('Result deleted');
+  sync(); toast('Result deleted');
 }
 function deleteTest(testId){
   const t=DATA.tests.find(x=>x.id===testId); if(!t) return;
@@ -913,8 +883,6 @@ function importData(file){
 
 /* events */
 document.addEventListener('click',e=>{
-  const open=e.target.closest('[data-open]');
-  if(open){ const [tid,mid]=open.dataset.open.split(':'); openDetail(tid,mid); return; }
   const add=e.target.closest('[data-addrun]');
   if(add){ const [tid,mid]=add.dataset.addrun.split(':'); openRun(tid,mid||''); return; }
   const edt=e.target.closest('[data-edittest]');
@@ -922,19 +890,15 @@ document.addEventListener('click',e=>{
   const delt=e.target.closest('[data-deltest]');
   if(delt){ deleteTest(delt.dataset.deltest); return; }
   const edr=e.target.closest('[data-editrun]');
-  if(edr){ const [tid,mid]=edr.dataset.editrun.split(':'); closeModal('modal'); openRun(tid,mid); return; }
-  const delr=e.target.closest('[data-delrun]');
-  if(delr){ const [tid,mid]=delr.dataset.delrun.split(':'); deleteRun(tid,mid); return; }
+  if(edr){ const [tid,mid]=edr.dataset.editrun.split(':'); openRun(tid,mid); return; }
   const delrf=e.target.closest('[data-delrunform]');
   if(delrf){ const [tid,mid]=delrf.dataset.delrunform.split(':'); deleteRun(tid,mid,true); return; }
   if(e.target.closest('[data-closeeditor]')){ closeModal('editor'); return; }
   if(e.target.closest('[data-newtest]')){ openEditor(); return; }
 });
-document.getElementById('modal-close').onclick=()=>closeModal('modal');
 document.getElementById('editor-close').onclick=()=>closeModal('editor');
-document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal('modal'); });
 document.getElementById('editor').addEventListener('click',e=>{ if(e.target.id==='editor') closeModal('editor'); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal('modal'); closeModal('editor'); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal('editor'); });
 document.getElementById('btn-new-test').onclick=openEditor;
 document.getElementById('btn-new-test-2').onclick=openEditor;
 document.getElementById('btn-export').onclick=exportData;
