@@ -92,6 +92,16 @@
   .filter-count b{color:var(--turq);font-weight:500}
 
   /* board */
+  .charts{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-top:22px}
+  .chart-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px 16px 10px;overflow:hidden}
+  .chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .chart-head h3{margin:0;font-family:var(--serif);font-weight:400;font-size:19px;letter-spacing:-.01em}
+  .chart-head span{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#5d7889}
+  .chart-body{position:relative}
+  .chart-body svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart-empty{padding:34px 10px;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#4f6b7b}
+  @media (max-width:900px){ .charts{grid-template-columns:1fr} }
+
   .board{margin-top:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
   .board-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
   .board-title{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#7f9aab;display:flex;align-items:center;gap:9px}
@@ -352,6 +362,17 @@
     <span class="local-badge" id="local-badge" style="display:none">local edits</span>
     <span class="filter-count" id="filter-count"></span>
   </div>
+
+  <section class="charts" aria-label="Overview charts">
+    <div class="chart-card">
+      <div class="chart-head"><h3>Score by model</h3><span>y = score · higher is better</span></div>
+      <div class="chart-body" id="chart-bars"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head"><h3>Score vs time / task</h3><span>upper-left is better</span></div>
+      <div class="chart-body" id="chart-scatter"></div>
+    </div>
+  </section>
 
   <section class="board" aria-label="Leaderboard">
     <div class="board-head">
@@ -667,8 +688,82 @@ function renderMethod(){
   document.getElementById('foot-stamp').textContent = `Data updated ${DATA.updated||'—'} · ${DATA.models.length} models · ${DATA.tests.length} tests`;
 }
 
+function renderCharts(){
+  const rows = ranked().filter(a=>a.pct!=null);
+  renderBars(rows);
+  renderScatter(rows);
+}
+
+function renderBars(rows){
+  const el=document.getElementById('chart-bars');
+  if(!el) return;
+  if(!rows.length){ el.innerHTML='<div class="chart-empty">No scored models</div>'; return; }
+  const W=760,H=330,L=38,R=12,T=32,B=104;
+  const pw=W-L-R, ph=H-T-B, n=rows.length;
+  const slot=pw/n;
+  const bw=Math.min(60,Math.max(20,slot*0.55));
+  const y=v=>T+ph*(1-v/100);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart: score by model">`;
+  [0,25,50,75,100].forEach(v=>{
+    const yy=y(v);
+    s+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="rgba(126,198,214,${v===0?.24:.09})"/>`;
+    s+=`<text x="${L-8}" y="${yy+3}" text-anchor="end" fill="#5d7889" font-size="9" font-family="var(--mono)">${v}</text>`;
+  });
+  rows.forEach((a,i)=>{
+    const cx=L+slot*i+slot/2;
+    const val=Math.max(0,Math.min(100,a.pct));
+    const yy=y(val);
+    const color=a.model.color||'#49e6d4';
+    s+=`<rect x="${cx-bw/2}" y="${yy}" width="${bw}" height="${Math.max(1,T+ph-yy)}" rx="4" fill="${color}" opacity=".93"><title>${esc(a.model.name)} ${esc(a.model.effort||'')}: ${val}%</title></rect>`;
+    s+=`<text x="${cx}" y="${yy-9}" text-anchor="middle" fill="#e6f2f5" font-size="13" font-weight="600">${val}<tspan font-size="9" fill="#86a0b1">%</tspan></text>`;
+    const label=`${a.model.name}${a.model.effort?' · '+a.model.effort:''}`;
+    s+=`<text x="${cx}" y="${T+ph+13}" text-anchor="end" fill="#86a0b1" font-size="9.5" transform="rotate(-38 ${cx} ${T+ph+13})">${esc(label)}</text>`;
+  });
+  s+=`</svg>`;
+  el.innerHTML=s;
+}
+
+function renderScatter(rows){
+  const el=document.getElementById('chart-scatter');
+  if(!el) return;
+  const pts=rows.filter(a=>a.timeRuns && a.timeSec>0 && a.pct!=null)
+                .map(a=>({a, x:a.timeSec/a.timeRuns, y:a.pct}));
+  if(!pts.length){ el.innerHTML='<div class="chart-empty">No timed runs yet</div>'; return; }
+  const W=700,H=330,L=50,R=26,T=30,B=56;
+  const pw=W-L-R, ph=H-T-B;
+  const rawMax=Math.max(...pts.map(p=>p.x));
+  const xmax=rawMax*1.18 || 1;
+  const x=v=>L+pw*(v/xmax);
+  const y=v=>T+ph*(1-v/110);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter plot: score versus time per task">`;
+  [0,25,50,75,100].forEach(v=>{
+    const yy=y(v);
+    s+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="rgba(126,198,214,${v===0?.24:.09})"/>`;
+    s+=`<text x="${L-8}" y="${yy+3}" text-anchor="end" fill="#5d7889" font-size="9" font-family="var(--mono)">${v}</text>`;
+  });
+  for(let i=0;i<=4;i++){
+    const v=xmax*i/4;
+    const xx=x(v);
+    s+=`<line x1="${xx}" y1="${T}" x2="${xx}" y2="${T+ph}" stroke="rgba(126,198,214,${i===0?.24:.06})"/>`;
+    s+=`<text x="${xx}" y="${T+ph+16}" text-anchor="middle" fill="#5d7889" font-size="9" font-family="var(--mono)">${fmtAvgSeconds(v)}</text>`;
+  }
+  s+=`<text x="${L+pw/2}" y="${H-8}" text-anchor="middle" fill="#86a0b1" font-size="9.5" font-family="var(--mono)" letter-spacing=".08em">TIME / TASK</text>`;
+  s+=`<text x="12" y="${T+ph/2}" transform="rotate(-90 12 ${T+ph/2})" text-anchor="middle" fill="#86a0b1" font-size="9.5" font-family="var(--mono)" letter-spacing=".08em">SCORE</text>`;
+  pts.forEach((p,i)=>{
+    const color=p.a.model.color||'#49e6d4';
+    const cx=x(p.x), cy=y(p.y);
+    s+=`<circle cx="${cx}" cy="${cy}" r="6.5" fill="${color}" stroke="#050b12" stroke-width="2"><title>${esc(p.a.model.name)} ${esc(p.a.model.effort||'')}: ${p.y}% at ${fmtAvgSeconds(p.x)}</title></circle>`;
+    const dx = cx>W-130 ? -10 : 11;
+    const anchor = dx<0 ? 'end' : 'start';
+    const dy = i%2 ? 16 : -10;
+    s+=`<text x="${cx+dx}" y="${cy+dy}" text-anchor="${anchor}" fill="#c6dbe4" font-size="9" font-family="var(--mono)">${esc(initial(p.a.model))} ${esc(p.a.model.effort||'')}</text>`;
+  });
+  s+=`</svg>`;
+  el.innerHTML=s;
+}
+
 function sync(){
-  renderHead(); renderChips(); renderBoard(); renderTests(); renderMethod();
+  renderHead(); renderChips(); renderCharts(); renderBoard(); renderTests(); renderMethod();
   const local=isLocal();
   document.getElementById('local-badge').style.display=local?'':'none';
   document.getElementById('btn-reset').style.display=local?'':'none';

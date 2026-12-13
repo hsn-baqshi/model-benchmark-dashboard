@@ -112,6 +112,17 @@ and record the numbers in `meta.json` or through the dashboard editor.
 - **Tokens / task** — total tokens ÷ number of runs that recorded tokens.
 - **Errors**, **Cost** — summed per model (cost belongs to the generation run only).
 
+## Overview charts
+
+Two charts sit above the leaderboard and respect the model filter:
+
+- **Score by model** — bar chart, x = model, y = score (0–100%).
+- **Score vs time / task** — scatter plot, x = average time per task, y = score.
+  The best models sit upper-left: high score, low time.
+
+Both are drawn as inline SVG from the same aggregated data as the table, so they update
+whenever results or filters change. No network or chart library is required.
+
 ## Data ownership
 
 Dashboard edits are saved to `localStorage` (badge: *local edits*).
