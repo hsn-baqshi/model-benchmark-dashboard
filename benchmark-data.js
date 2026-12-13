@@ -9,28 +9,28 @@ window.BENCH_BASE = {
       "id": "flash-low",
       "name": "DeepSeek V4.1 Flash",
       "effort": "Low",
-      "color": "#49e6d4",
+      "color": "#3f7a68",
       "model": "deepseek-v4.1-flash"
     },
     {
       "id": "flash-nothink",
       "name": "DeepSeek V4.1 Flash",
       "effort": "No-think",
-      "color": "#8aa6ff",
+      "color": "#b06a4e",
       "model": "deepseek-v4.1-flash-nothink"
     },
     {
       "id": "flash-max",
       "name": "DeepSeek V4.1 Flash",
       "effort": "Max",
-      "color": "#b486ff",
+      "color": "#6c5b8c",
       "model": "deepseek-v4.1-flash-max"
     },
     {
       "id": "glm-53",
       "name": "GLM-5.3",
       "effort": "Max",
-      "color": "#ffc45e",
+      "color": "#b08a3e",
       "model": "glm-5.3-max"
     }
   ],

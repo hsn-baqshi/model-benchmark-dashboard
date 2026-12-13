@@ -114,14 +114,22 @@ and record the numbers in `meta.json` or through the dashboard editor.
 
 ## Overview charts
 
-Two charts sit above the leaderboard and respect the model filter:
+Two charts sit above the leaderboard, with centered titles, and respect the model filter:
 
 - **Score by model** — bar chart, x = model, y = score (0–100%).
 - **Score vs time / task** — scatter plot, x = average time per task, y = score.
   The best models sit upper-left: high score, low time.
 
 Both are drawn as inline SVG from the same aggregated data as the table, so they update
-whenever results or filters change. No network or chart library is required.
+whenever results or filters change. Hover a bar or point to highlight that model and read a
+tooltip with its score, time/task, tokens/task, runs and rank. No network or chart library
+is required.
+
+## Themes
+
+The toolbar has a theme switch (◐ Dark / ☀ Light). It covers both an elegant warm-white
+theme and a warm-charcoal dark theme, persists in `localStorage`, and follows the OS
+preference on first visit. Charts re-render with theme-aware colors.
 
 ## Data ownership
 
