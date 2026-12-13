@@ -1,0 +1,78 @@
+{
+  "modelId": "glm-53",
+  "result": "0/10",
+  "sub": "generation failed",
+  "score": 0,
+  "max": 10,
+  "time": 18.82257,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": null,
+  "errors": 1,
+  "cost": null,
+  "screenshot": "",
+  "link": "tests/general-docx/glm-5.3-max/build.json",
+  "details": [
+    {
+      "label": "Opens and renders",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Title and unit",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Column labels",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Ordered source data",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Four correct results",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Correct labeled aggregate",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Leader, runner-up and gap",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Interpretation caveat",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Title, Heading 1 and footer",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Native six-row table with bold headers",
+      "pass": false,
+      "value": "FAIL"
+    }
+  ],
+  "stats": [
+    {
+      "label": "Tokens in / out",
+      "value": "Unavailable"
+    },
+    {
+      "label": "Deliverable bytes",
+      "value": "0"
+    }
+  ],
+  "notes": "Stopped at user request while waiting for the API. No response, script or file. Elapsed time measured from connection start. Token usage and cost unavailable."
+}

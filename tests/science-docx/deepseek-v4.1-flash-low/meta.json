@@ -1,0 +1,78 @@
+{
+  "modelId": "flash-low",
+  "result": "10/10",
+  "sub": "checks passed",
+  "score": 10,
+  "max": 10,
+  "time": 0.38125,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": 2942,
+  "errors": 0,
+  "cost": 0.00511327,
+  "screenshot": "tests/science-docx/deepseek-v4.1-flash-low/result.png",
+  "link": "tests/science-docx/deepseek-v4.1-flash-low/result.docx",
+  "details": [
+    {
+      "label": "Opens and renders",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Title and unit",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Column labels",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Ordered source data",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Four correct results",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Correct labeled aggregate",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Leader, runner-up and gap",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Interpretation caveat",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Title, Heading 1 and footer",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Native six-row table with bold headers",
+      "pass": true,
+      "value": "PASS"
+    }
+  ],
+  "stats": [
+    {
+      "label": "Tokens in / out",
+      "value": "237 / 2705"
+    },
+    {
+      "label": "Deliverable bytes",
+      "value": "37762"
+    }
+  ],
+  "notes": ""
+}

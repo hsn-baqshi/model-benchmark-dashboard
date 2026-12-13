@@ -1,0 +1,147 @@
+from reportlab.lib.pagesizes import A4
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Drawing
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib import colors
+from reportlab.lib.units import cm
+from reportlab.graphics.shapes import Rect, String
+
+data = [
+    ("Amber", 153, 18),
+    ("Slate", 315, 42),
+    ("Coral", 234, 24),
+    ("Pearl", 182, 28),
+]
+densities = [m / v for _, m, v in data]
+mean_density = sum(densities) / len(densities)
+
+def fmt(value):
+    s = f"{value:.4f}".rstrip('0').rstrip('.')
+    return s if s else "0"
+
+doc = SimpleDocTemplate(
+    "result.pdf",
+    pagesize=A4,
+    leftMargin=2*cm,
+    rightMargin=2*cm,
+    topMargin=2*cm,
+    bottomMargin=2*cm,
+)
+
+styles = getSampleStyleSheet()
+title_style = ParagraphStyle(
+    "TitleStyle",
+    parent=styles["Title"],
+    fontName="Helvetica-Bold",
+    fontSize=22,
+    leading=26,
+    spaceAfter=6,
+)
+subtitle_style = ParagraphStyle(
+    "SubtitleStyle",
+    parent=styles["Normal"],
+    fontName="Helvetica",
+    fontSize=11,
+    leading=15,
+    textColor=colors.HexColor("#555555"),
+    spaceAfter=14,
+)
+body_style = ParagraphStyle(
+    "BodyStyle",
+    parent=styles["Normal"],
+    fontName="Helvetica",
+    fontSize=10.5,
+    leading=14.5,
+    spaceAfter=8,
+)
+heading_style = ParagraphStyle(
+    "HeadingStyle",
+    parent=styles["Heading2"],
+    fontName="Helvetica-Bold",
+    fontSize=13,
+    leading=16,
+    spaceBefore=4,
+    spaceAfter=6,
+    textColor=colors.HexColor("#2C3E50"),
+)
+
+story = []
+story.append(Paragraph("Sample density", title_style))
+story.append(Paragraph(
+    "Science brief · Density computed as mass divided by volume for four fictional samples.",
+    subtitle_style,
+))
+
+header = ["Sample", "Mass (g)", "Volume (mL)", "Density (g/mL)"]
+rows = [[name, str(m), str(v), fmt(d)] for (name, m, v), d in zip(data, densities)]
+rows.append(["Mean", "", "", fmt(mean_density)])
+table_data = [header] + rows
+
+table = Table(table_data, colWidths=[110, 100, 100, 120], hAlign="LEFT")
+table.setStyle(TableStyle([
+    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2C3E50")),
+    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+    ("FONTSIZE", (0, 0), (-1, 0), 10),
+    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+    ("ALIGN", (0, 1), (0, -1), "LEFT"),
+    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+    ("FONTSIZE", (0, 1), (-1, -1), 10),
+    ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#E8F0FE")),
+    ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#B0BEC5")),
+    ("ROWBACKGROUNDS", (0, 1), (-1, -2), [colors.white, colors.HexColor("#F7F9FC")]),
+    ("TOPPADDING", (0, 0), (-1, -1), 6),
+    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+    ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+]))
+story.append(table)
+story.append(Spacer(1, 14))
+
+story.append(Paragraph("Density comparison", heading_style))
+
+chart = Drawing(460, 118)
+bar_colors = [
+    colors.HexColor("#4C72B0"),
+    colors.HexColor("#DD8452"),
+    colors.HexColor("#55A868"),
+    colors.HexColor("#C44E52"),
+]
+max_density = max(densities)
+label_x = 62
+bar_x = 72
+max_bar_width = 320
+bar_height = 16
+gap = 8
+top_y = 96
+
+for i, ((name, _, _), density, color) in enumerate(zip(data, densities, bar_colors)):
+    y = top_y - i * (bar_height + gap)
+    chart.add(String(label_x, y + 4, name, fontSize=9, textAnchor="end", fillColor=colors.black))
+    width = (density / max_density) * max_bar_width
+    chart.add(Rect(bar_x, y, width, bar_height, fillColor=color, strokeColor=None))
+    chart.add(String(bar_x + width + 5, y + 5, fmt(density), fontSize=9, fillColor=colors.black))
+
+story.append(chart)
+story.append(Spacer(1, 12))
+
+highest_name, highest_value = "Coral", 9.75
+runner_up_name, runner_up_value = "Amber", 8.5
+gap_value = highest_value - runner_up_value
+
+story.append(Paragraph("Finding", heading_style))
+story.append(Paragraph(
+    f"<b>{highest_name}</b> has the highest density at <b>{fmt(highest_value)} g/mL</b>, "
+    f"exceeding the runner-up <b>{runner_up_name}</b> ({fmt(runner_up_value)} g/mL) "
+    f"by <b>{fmt(gap_value)} g/mL</b>.",
+    body_style,
+))
+
+story.append(Paragraph("Limitation", heading_style))
+story.append(Paragraph(
+    "These values are fictional and based on only four samples. Density can vary with sample purity, "
+    "temperature, and measurement conditions, so the comparison should not be generalized.",
+    body_style,
+))
+
+doc.build(story)

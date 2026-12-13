@@ -1,0 +1,78 @@
+{
+  "modelId": "glm-53",
+  "result": "10/10",
+  "sub": "checks passed",
+  "score": 10,
+  "max": 10,
+  "time": 3.79357,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": 14199,
+  "errors": 0,
+  "cost": 0.0618066,
+  "screenshot": "tests/finance-docx/glm-5.3-max/result.png",
+  "link": "tests/finance-docx/glm-5.3-max/result.docx",
+  "details": [
+    {
+      "label": "Opens and renders",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Title and unit",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Column labels",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Ordered source data",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Four correct results",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Correct labeled aggregate",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Leader, runner-up and gap",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Interpretation caveat",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Title, Heading 1 and footer",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Native six-row table with bold headers",
+      "pass": true,
+      "value": "PASS"
+    }
+  ],
+  "stats": [
+    {
+      "label": "Tokens in / out",
+      "value": "223 / 13976"
+    },
+    {
+      "label": "Deliverable bytes",
+      "value": "38082"
+    }
+  ],
+  "notes": ""
+}

@@ -1,0 +1,79 @@
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.chart import BarChart, Reference
+
+wb = Workbook()
+ws = wb.active
+ws.title = "Analysis"
+
+ws.append(["Sample", "Mass (g)", "Volume (mL)", "Density (g/mL)"])
+records = [("Amber", 153, 18), ("Slate", 315, 42), ("Coral", 234, 24), ("Pearl", 182, 28)]
+for row, (sample, mass, volume) in enumerate(records, start=2):
+    ws.cell(row, 1, sample)
+    ws.cell(row, 2, mass)
+    ws.cell(row, 3, volume)
+    ws.cell(row, 4, f"=B{row}/C{row}")
+
+ws["A6"] = "Mean"
+ws["D6"] = "=AVERAGE(D2:D5)"
+
+header_fill = PatternFill("solid", fgColor="1F4E78")
+header_font = Font(bold=True, color="FFFFFF")
+thin = Side(style="thin", color="B7B7B7")
+border = Border(left=thin, right=thin, top=thin, bottom=thin)
+
+for row in ws.iter_rows(min_row=1, max_row=6, min_col=1, max_col=4):
+    for cell in row:
+        cell.border = border
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+for cell in ws[1]:
+    cell.fill = header_fill
+    cell.font = header_font
+for r in range(2, 7):
+    ws.cell(r, 1).alignment = Alignment(horizontal="left", vertical="center")
+    ws.cell(r, 4).number_format = "0.####"
+for r in range(2, 6):
+    ws.cell(r, 2).number_format = "0"
+    ws.cell(r, 3).number_format = "0"
+ws["A6"].font = Font(bold=True)
+ws["D6"].font = Font(bold=True)
+
+ws.freeze_panes = "A2"
+for col, width in {"A": 16, "B": 12, "C": 14, "D": 16, "E": 2, "F": 12}.items():
+    ws.column_dimensions[col].width = width
+
+chart = BarChart()
+chart.type = "col"
+chart.style = 10
+chart.title = "Density by sample"
+chart.y_axis.title = "Density (g/mL)"
+chart.x_axis.title = "Sample"
+chart.height = 8
+chart.width = 15
+chart.legend = None
+chart.add_data(Reference(ws, min_col=4, min_row=2, max_row=5), titles_from_data=False)
+chart.set_categories(Reference(ws, min_col=1, min_row=2, max_row=5))
+ws.add_chart(chart, "F2")
+
+ws.merge_cells("A8:D8")
+ws["A8"] = "Sample density"
+ws["A8"].font = Font(bold=True, size=16, color="1F4E78")
+ws["A8"].alignment = Alignment(horizontal="left")
+
+ws.merge_cells("A9:D9")
+ws["A9"] = "Units: Mass (g); Volume (mL); Density (g/mL)."
+ws["A9"].font = Font(italic=True)
+
+ws.merge_cells("A11:D11")
+ws["A11"] = "Finding: Coral has the highest density at 9.75 g/mL; it exceeds runner-up Amber (8.5 g/mL) by 1.25 g/mL."
+ws.merge_cells("A12:D12")
+ws["A12"] = "Limitation: These are fictional, single measurements per sample; without replicates or uncertainty estimates, measurement error and the reliability of differences cannot be assessed."
+
+for cell in ("A11", "A12"):
+    ws[cell].alignment = Alignment(wrap_text=True, vertical="top")
+    ws[cell].font = Font(size=11)
+ws.row_dimensions[8].height = 24
+ws.row_dimensions[11].height = 48
+ws.row_dimensions[12].height = 56
+
+wb.save("result.xlsx")

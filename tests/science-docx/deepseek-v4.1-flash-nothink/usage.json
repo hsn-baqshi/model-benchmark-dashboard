@@ -1,0 +1,22 @@
+{
+  "seconds": 8.083,
+  "usage": {
+    "completion_tokens": 946,
+    "prompt_tokens": 211,
+    "total_tokens": 1157,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": 0,
+      "audio_tokens": 0,
+      "reasoning_tokens": 0,
+      "rejected_prediction_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": 0,
+      "cached_tokens": 192
+    }
+  },
+  "finish": "stop",
+  "cost": null,
+  "model": "deepseek-v4.1-flash-nothink",
+  "effort": "provider default"
+}

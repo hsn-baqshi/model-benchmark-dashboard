@@ -1,0 +1,72 @@
+from docx import Document
+from docx.shared import Inches, Pt
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.table import WD_TABLE_ALIGNMENT
+
+doc = Document()
+sec = doc.sections[0]
+sec.top_margin = Inches(0.8)
+sec.bottom_margin = Inches(0.8)
+sec.left_margin = Inches(0.9)
+sec.right_margin = Inches(0.9)
+
+doc.styles['Normal'].font.name = 'Calibri'
+doc.styles['Normal'].font.size = Pt(11)
+
+doc.add_heading('Branch profit', level=0)
+
+doc.add_heading('Branch detail', level=1)
+doc.add_paragraph('All monetary values are in USD. Profit is Revenue minus Expenses.')
+
+headers = ['Branch', 'Revenue', 'Expenses', 'Profit']
+rows = [
+    ['North', '8750', '6390', '2360'],
+    ['East', '7200', '7470', '-270'],
+    ['South', '9150', '6210', '2940'],
+    ['West', '6840', '5080', '1760'],
+    ['Total', '', '', '6790'],
+]
+
+table = doc.add_table(rows=1, cols=4)
+try:
+    table.style = 'Light Shading Accent 1'
+except Exception:
+    table.style = 'Table Grid'
+table.alignment = WD_TABLE_ALIGNMENT.CENTER
+
+for i, h in enumerate(headers):
+    cell = table.rows[0].cells[i]
+    cell.text = ''
+    run = cell.paragraphs[0].add_run(h)
+    run.bold = True
+
+for row in rows:
+    cells = table.add_row().cells
+    for i, val in enumerate(row):
+        cells[i].text = str(val)
+        if i > 0:
+            cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
+
+for cell in table.rows[-1].cells:
+    for para in cell.paragraphs:
+        for run in para.runs:
+            run.bold = True
+
+doc.add_heading('Finding', level=1)
+doc.add_paragraph(
+    'South has the highest profit at 2,940 USD. It exceeds runner-up North by '
+    '580 USD (2,940 vs. 2,360 USD).'
+)
+
+doc.add_heading('Limitation', level=1)
+doc.add_paragraph(
+    'These figures cover only one period and omit branch size, local market '
+    'conditions, and one-off items, so profit comparisons may not reflect '
+    'sustainable performance.'
+)
+
+footer = sec.footer.paragraphs[0]
+footer.text = 'Branch profit brief - amounts in USD'
+footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+doc.save('result.docx')

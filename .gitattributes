@@ -1,0 +1,5 @@
+# Preserve generated document bytes and embedded PDF offsets on Windows.
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.png binary

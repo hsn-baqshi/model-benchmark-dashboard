@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Library events — one-page general brief (fictional data) -> result.pdf."""
+
+from reportlab.graphics.shapes import Drawing, Line, Rect, String
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.platypus import (BaseDocTemplate, Frame, HRFlowable,
+                                PageTemplate, Paragraph, Spacer, Table,
+                                TableStyle)
+
+UNIT = "seats"
+EVENTS = [  # Event, Capacity, Booked (fictional; original order preserved)
+    ("Poetry", 125, 92),
+    ("Crafts", 80, 65),
+    ("History", 140, 83),
+    ("Drama", 110, 98),
+]
+
+available = [(event, capacity - booked) for event, capacity, booked in EVENTS]
+total_available = sum(seats for _, seats in available)
+best_name, best_value = max(available, key=lambda row: row[1])
+runner_name, runner_value = sorted(available, key=lambda row: row[1], reverse=True)[1]
+gap = best_value - runner_value
+capacity_of = {event: capacity for event, capacity, _ in EVENTS}
+rate_of = {event: booked / capacity for event, capacity, booked in EVENTS}
+fullest_name = max(rate_of, key=rate_of.get)
+
+INK, MUTED = colors.HexColor("#1F2933"), colors.HexColor("#5A6B7B")
+ACCENT, BAR = colors.HexColor("#1F6FB2"), colors.HexColor("#8ABBE0")
+TRACK, ROW_ALT = colors.HexColor("#EDF2F7"), colors.HexColor("#F3F7FB")
+TOTAL_BG, GRID = colors.HexColor("#E4EEF7"), colors.HexColor("#C9D6E2")
+
+
+def fmt(value):
+    """Exact value, up to four decimals, without trailing zeros."""
+    if isinstance(value, float) and value != int(value):
+        return f"{value:.4f}".rstrip("0").rstrip(".")
+    return str(int(value))
+
+
+kicker = ParagraphStyle("kicker", fontName="Helvetica-Bold", fontSize=8.5,
+                        leading=11, textColor=ACCENT, spaceAfter=7)
+title = ParagraphStyle("title", fontName="Helvetica-Bold", fontSize=26,
+                       leading=30, textColor=INK)
+subtitle = ParagraphStyle("subtitle", fontName="Helvetica", fontSize=10,
+                          leading=14, textColor=MUTED, spaceBefore=7)
+section = ParagraphStyle("section", fontName="Helvetica-Bold", fontSize=11.5,
+                         leading=14, textColor=ACCENT, spaceBefore=4, spaceAfter=6)
+body = ParagraphStyle("body", fontName="Helvetica", fontSize=10, leading=15,
+                      textColor=INK)
+
+MARGIN = 18 * mm
+doc = BaseDocTemplate("result.pdf", pagesize=A4, leftMargin=MARGIN,
+                      rightMargin=MARGIN, topMargin=MARGIN, bottomMargin=MARGIN,
+                      title="Library events", subject="General brief")
+
+
+def make_table():
+    rows = [["Event", "Capacity", "Booked", f"Available ({UNIT})"]]
+    rows += [[event, fmt(capacity), fmt(booked), fmt(capacity - booked)]
+             for event, capacity, booked in EVENTS]
+    rows.append(["Total", "", "", fmt(total_available)])  # sixth row
+    event_w, cap_w = 52 * mm, 34 * mm
+    avail_w = doc.width - event_w - 2 * cap_w
+    table = Table(rows, colWidths=[event_w, cap_w, cap_w, avail_w], hAlign="LEFT")
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), ACCENT),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -2), [colors.white, ROW_ALT]),
+        ("BACKGROUND", (0, -1), (-1, -1), TOTAL_BG),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTNAME", (0, 1), (-1, -2), "Helvetica"),
+        ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 10),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("TEXTCOLOR", (0, 1), (-1, -1), INK),
+        ("ALIGN", (0, 0), (0, -1), "LEFT"),
+        ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LINEBELOW", (0, 0), (-1, 0), 1.0, ACCENT),
+        ("LINEBELOW", (0, 1), (-1, -2), 0.5, GRID),
+        ("LINEABOVE", (0, -1), (-1, -1), 1.0, ACCENT),
+        ("LINEBELOW", (0, -1), (-1, -1), 1.0, ACCENT),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+    ]))
+    return table
+
+
+def make_chart(items, width):
+    label_w, value_w = 78, 62
+    row_h, bar_h, pad = 27, 13, 9
+    plot_w = width - label_w - value_w
+    height = 2 * pad + row_h * len(items)
+    chart = Drawing(width, height)
+    chart.add(Line(label_w, 1, label_w, height - 1, strokeColor=GRID, strokeWidth=0.8))
+    peak = max(value for _, value in items) or 1
+    for index, (name, value) in enumerate(items):
+        y = height - pad - (index + 1) * row_h + (row_h - bar_h) / 2
+        chart.add(String(label_w - 8, y + bar_h / 2 - 3.5, name,
+                         fontName="Helvetica-Bold", fontSize=9.5, fillColor=INK,
+                         textAnchor="end"))
+        chart.add(Rect(label_w, y, plot_w, bar_h, fillColor=TRACK, strokeColor=None))
+        bar_w = plot_w * value / peak
+        chart.add(Rect(label_w, y, bar_w, bar_h, strokeColor=None,
+                       fillColor=ACCENT if value == peak else BAR))
+        chart.add(String(label_w + bar_w + 6, y + bar_h / 2 - 3.5,
+                         f"{fmt(value)} {UNIT}", fontName="Helvetica",
+                         fontSize=9, fillColor=MUTED))
+    return chart
+
+
+finding = Paragraph(
+    f"<b>{best_name}</b> leaves the most seats available at "
+    f"<b>{fmt(best_value)} {UNIT}</b>. The runner-up, <b>{runner_name}</b>, leaves "
+    f"{fmt(runner_value)} {UNIT}, so {best_name} has <b>{fmt(gap)} {UNIT}</b> more "
+    f"available than {runner_name}.", body)
+
+limitation = Paragraph(
+    f"Available seats measure spare capacity, not demand: the figure grows with room "
+    f"size, so {best_name}'s lead partly reflects its "
+    f"{fmt(capacity_of[best_name])}-seat room rather than weak interest — its booking "
+    f"rate ({rate_of[best_name]:.1%}) actually trails {fullest_name}'s "
+    f"({rate_of[fullest_name]:.1%}), the highest in the dataset. Booking rates are "
+    f"needed to judge popularity fairly.", body)
+
+story = [
+    Paragraph("GENERAL BRIEF", kicker),
+    Paragraph("Library events", title),
+    HRFlowable(width="100%", thickness=2.5, color=ACCENT, spaceBefore=9),
+    Paragraph("Capacity, bookings and available seats for four upcoming events "
+              "(fictional dataset).", subtitle),
+    Spacer(1, 16),
+    Paragraph("Availability by event", section),
+    make_table(),
+    Spacer(1, 18),
+    Paragraph("Available seats by event", section),
+    make_chart(available, doc.width),
+    Spacer(1, 18),
+    Paragraph("Finding", section),
+    finding,
+    Spacer(1, 10),
+    Paragraph("Limitation", section),
+    limitation,
+]
+
+frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height,
+              leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+doc.addPageTemplates([PageTemplate(id="brief", frames=[frame])])
+doc.build(story)
+print("Wrote result.pdf")

@@ -393,6 +393,13 @@
   <div class="toolbar" aria-label="Filters and data tools">
     <span class="fb-label">Filter by model</span>
     <div class="chips" id="chips"></div>
+    <select class="btn" id="suite-filter" aria-label="Test group">
+      <option value="">All tests</option>
+      <option value="documents">Documents</option>
+      <option value="PDF">PDF</option>
+      <option value="DOCX">Word</option>
+      <option value="XLSX">Excel</option>
+    </select>
     <label class="search" title="Search tests">
       <span aria-hidden="true">⌕</span>
       <input id="search" type="search" placeholder="Search tests…" autocomplete="off"/>
@@ -430,7 +437,7 @@
           <th>#</th>
           <th>Model</th>
           <th>Runs</th>
-          <th class="num" title="Sum of points earned divided by points available across every test with a run. Points are entered manually per result.">Score</th>
+          <th class="num" title="Points earned divided by available points for matching tests">Score</th>
           <th class="num">Build</th>
           <th class="num" title="Average recorded time per run, converted to seconds">Time / task</th>
           <th class="num" title="Total tokens consumed divided by the number of runs that recorded tokens">Tokens / task</th>
@@ -487,7 +494,7 @@
 const STORE_KEY = 'model-benchmark-data-v2';
 const BASE = window.BENCH_BASE;
 let DATA = loadData();
-const state = { models:new Set(DATA.models.map(m=>m.id)), q:'' };
+const state = { models:new Set(DATA.models.map(m=>m.id)), q:'', group:'' };
 
 function clone(x){ return JSON.parse(JSON.stringify(x)); }
 function loadData(){
@@ -533,19 +540,24 @@ function runsFor(testId,modelId){ const t=DATA.tests.find(x=>x.id===testId); ret
 function filteredModels(){ return DATA.models.filter(m=>state.models.has(m.id)); }
 function filteredTests(){
   const q=state.q.trim().toLowerCase();
-  if(!q) return DATA.tests;
-  return DATA.tests.filter(t=>[t.title,t.category,t.prompt,t.metric,(t.tags||[]).join(' ')].join(' ').toLowerCase().includes(q));
+  return DATA.tests.filter(t=>{
+    if(state.group==='documents' && t.category!=='Document generation') return false;
+    if(state.group && state.group!=='documents' && !(t.tags||[]).includes(state.group)) return false;
+    return [t.title,t.category,t.prompt,t.metric,(t.tags||[]).join(' ')].join(' ').toLowerCase().includes(q);
+  });
 }
 function modelAgg(m){
   let score=0,max=0,errors=0,cost=0,base=0,runs=0,tokens=0,tokenRuns=0,timeSec=0,timeRuns=0;
-  DATA.tests.forEach(t=>t.runs.forEach(r=>{
+  let missingCost=false;
+  filteredTests().forEach(t=>t.runs.forEach(r=>{
     if(r.modelId!==m.id) return;
+    if(r.cost==null) missingCost=true;
     runs++; score+=runScore(r); max+=runMax(r); errors+=errCount(r); cost+=Number(r.cost)||0;
     if(r.timeUnit==='min') base+=Number(r.time)||0;
     if(r.tokens!=null && Number(r.tokens)>0){ tokens+=Number(r.tokens); tokenRuns++; }
     if(r.time!=null && r.time!=='' && !isNaN(+r.time)){ timeSec+=toSeconds(+r.time,r.timeUnit); timeRuns++; }
   }));
-  return { model:m, score, max, errors, cost, base, runs, tokens, tokenRuns, timeSec, timeRuns,
+  return { model:m, score, max, errors, cost, missingCost, base, runs, tokens, tokenRuns, timeSec, timeRuns,
     pct:max?Math.round(score/max*100):null };
 }
 function toSeconds(v,unit){
@@ -580,7 +592,7 @@ function renderHead(){
   const tests=filteredTests();
   const models=filteredModels();
   let runs=0, score=0, max=0;
-  DATA.tests.forEach(t=>t.runs.forEach(r=>{
+  tests.forEach(t=>t.runs.forEach(r=>{
     if(!state.models.has(r.modelId)) return;
     runs++; score+=runScore(r); max+=runMax(r);
   }));
@@ -615,6 +627,7 @@ function renderChips(){
 }
 
 function renderBoard(){
+  document.querySelector('.board-title').textContent='Leaderboard · '+(state.q?'search results':document.getElementById('suite-filter').selectedOptions[0].textContent);
   const rows=ranked();
   const body=document.getElementById('board-body');
   if(!rows.length){
@@ -629,7 +642,7 @@ function renderBoard(){
         <span class="av" style="color:${esc(a.model.color)};background:${esc(a.model.color)}14;border-color:${esc(a.model.color)}33">${initial(a.model)}</span>
         <span class="nm"><b>${esc(a.model.name)}</b><span>${esc(a.model.effort||'')}</span></span>
       </div></td>
-      <td><span class="runs"><b>${a.runs}</b> / ${DATA.tests.length}</span></td>
+      <td><span class="runs"><b>${a.runs}</b> / ${filteredTests().length}</span></td>
       <td class="num"><div class="score-cell">
         <span class="bar"><i class="${pct!=null&&pct<100?'warn':''}" style="width:${pct==null?0:pct}%"></i></span>
         <b>${pct==null?'—':pct+'<small>%</small>'}</b>
@@ -638,7 +651,7 @@ function renderBoard(){
       <td class="num"><span class="time">${a.timeRuns?fmtAvgSeconds(a.timeSec/a.timeRuns):'—'}</span></td>
       <td class="num"><span class="cost">${a.tokenRuns?fmtTokens(a.tokens/a.tokenRuns):'—'}</span></td>
       <td class="num"><span class="err ${a.errors?'warn':''}"><i></i>${a.errors}</span></td>
-      <td class="num"><span class="cost">${a.cost?a.cost.toFixed(2):'—'}</span></td>
+      <td class="num"><span class="cost" title="${a.missingCost?'Cost unavailable for one or more runs':'USD'}">${a.missingCost||!a.runs?'—':a.cost.toFixed(2)}</span></td>
     </tr>`;
   }).join('');
 }
@@ -687,7 +700,7 @@ function renderTests(){
                <img src="${esc(run.screenshot)}" alt="Preview of ${esc(m.name)} result" loading="lazy"/>
                <span class="pv-open">open ↗</span>
              </a>`
-          : `<div class="preview empty">no preview</div>`}
+          : `<div class="preview empty">${run.errors?'No file generated':'no preview'}</div>`}
         <a class="result-btn ${ok?'':'fail'}" href="${esc(run.link||'#')}" target="_blank" rel="noopener" aria-label="Open live result for ${esc(m.name)} ${esc(m.effort||'')} on ${esc(t.title)}">
           <span class="rb-main"><b>${esc(run.result)}</b><span>${esc(run.sub||t.metric)}</span></span>
           <span class="arrow">↗</span>
@@ -699,6 +712,11 @@ function renderTests(){
           <button class="edit-link" data-editrun="${esc(t.id)}:${esc(m.id)}" title="Edit result">✎ edit</button>
         </div>
         <div class="mini-bar"><i style="width:${pct}%"></i></div>
+        ${t.category==='Document generation' ? `<details style="padding:10px 14px;font-size:12px;line-height:1.6;overflow-wrap:anywhere">
+          <summary style="cursor:pointer">Checks and usage</summary>
+          ${(run.details||[]).map(d=>`<div>${d.pass?'✓':'✕'} ${esc(d.label)}</div>`).join('')}
+          <div>${esc(run.tokens??'—')} tokens · ${run.cost==null?'Cost unavailable':'$'+Number(run.cost).toFixed(5)}</div>
+          <div>${esc(run.notes||'')}</div></details>`:''}
       </article>`;
     }).join(''):`<div class="card"><div class="empty-state" style="border:0;padding:20px">No models selected.</div></div>`;
     return `<section class="test" id="test-${esc(t.id)}">
@@ -728,7 +746,7 @@ function renderTests(){
 
 function renderMethod(){
   document.getElementById('method-grid').innerHTML=`
-    <div><b>Score</b>Points are entered manually per result. The leaderboard sums points earned over points available across every test with a run.</div>
+    <div><b>Score</b>The leaderboard sums points earned over points available for the selected tests. Document tasks use ten binary checks each.</div>
     <div><b>Time / task</b>Average recorded time per run, converted to seconds. Build time sums only runs measured in minutes.</div>
     <div><b>Tokens / task</b>Total tokens consumed divided by the number of runs that recorded tokens. Enter tokens per result in the run editor.</div>
     <div><b>Extending</b>Add tests and runs in-app, then Export to replace <b>benchmark-data.js</b>. Results live under <b>tests/&lt;test&gt;/&lt;model&gt;/</b>.</div>`;
@@ -1134,6 +1152,7 @@ document.getElementById('btn-reset').onclick=()=>{
   state.models=new Set(DATA.models.map(x=>x.id));
   sync(); toast('Reset to file data');
 };
+document.getElementById('suite-filter').addEventListener('change',e=>{ state.group=e.target.value; sync(); });
 document.getElementById('search').addEventListener('input',e=>{ state.q=e.target.value; sync(); });
 document.getElementById('btn-theme').addEventListener('click',toggleTheme);
 

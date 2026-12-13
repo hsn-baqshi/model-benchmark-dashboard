@@ -93,9 +93,9 @@ and record the numbers in `meta.json` or through the dashboard editor.
 | Field | Meaning |
 |-------|---------|
 | `result` | Short label on the button (`10/10`, `29 ms`, `PASS`) |
-| `score`, `max` | **Manual** points earned / available — drives leaderboard score |
+| `score`, `max` | Points earned / available — drives leaderboard score |
 | `time`, `timeUnit`, `timeLabel` | Recorded time (`min`, `s`, `ms`) |
-| `tokens` | Tokens consumed by that run (manual entry) |
+| `tokens` | Tokens consumed by that run |
 | `errors` | Runtime errors or generation truncations |
 | `cost` | Session cost in USD |
 | `screenshot`, `link` | Paths relative to `index.html`; the result button opens `link` directly |
@@ -106,7 +106,7 @@ and record the numbers in `meta.json` or through the dashboard editor.
 ## Leaderboard metrics
 
 - **Score** — points earned ÷ points available across every test with a run.
-  Points are entered manually per result; not produced by an LLM judge.
+  Points come from manual entry or a fixed feature checklist.
 - **Build** — sum of run time for runs measured in minutes.
 - **Time / task** — average recorded time per run, converted to seconds.
 - **Tokens / task** — total tokens ÷ number of runs that recorded tokens.
@@ -138,3 +138,134 @@ Dashboard edits are saved to `localStorage` (badge: *local edits*).
 **Reset** discards local edits. **Import** loads an exported file.
 
 Everything runs from `file://` with no network access.
+
+## Document generation suite
+
+Select **Documents** to compare just the 12 document tests. Select PDF, Word or
+Excel to isolate a format. Search also narrows the leaderboard and charts.
+Open **Checks and usage** for each score breakdown. The result button opens the
+original file, or the build log if the script failed.
+
+| Topic | Fictional dataset | Calculation | Aggregate |
+| --- | --- | --- | --- |
+| Finance | Branch profit | Revenue minus expenses | Total |
+| General | Library events | Capacity minus bookings | Total |
+| Science | Sample density | Mass divided by volume | Mean |
+| Engineering | Pump throughput | Rate times duration | Total |
+
+Each model gets one independent chat completion per task through the configured
+LiteLLM provider. The request omits token limits. The provider can apply its own
+limits. DeepSeek Low and Max use the same model ID with different reasoning
+efforts. No-think and GLM use the configured aliases. Each response supplies a
+Python script. Docker executes it without network access, host mounts, credentials
+or other models' files. A second image renders Word and Excel with LibreOffice
+and recalculates a copy of each workbook. The original files remain unchanged.
+
+### Scoring
+
+Each run earns one point per check. A missing file earns zero.
+
+1. File opens and renders.
+2. Required title and result unit appear.
+3. Table includes the requested column labels.
+4. All input records appear in order.
+5. Four derived values are correct. Excel must use row references.
+6. Labeled total or mean is correct. Excel must use SUM or AVERAGE.
+7. The finding includes the leader, its value, the runner-up and the gap.
+8. The brief mentions a limitation.
+9. PDF uses a single A4 page with text in bounds. Word uses native Title,
+   Heading 1 and a footer. Excel uses one Analysis sheet with a frozen bold header.
+10. PDF includes a colored header and four bars. Word uses an editable six-row
+    table with bold headers. Excel has a chart referencing the requested ranges.
+
+These are deterministic checks. Text and chart detection use heuristics, so a
+perfect score does not guarantee polished layout or sound interpretation.
+See the original file for visual review. Excel previews use whole-sheet export.
+
+Build time sums API elapsed time and isolated script execution, including
+container startup. Up to ten requests run concurrently, so the sum can exceed
+wall time. Rendering and scoring are excluded. Tokens include reasoning as
+reported by the API. A failed build or truncated response counts as one error.
+Cost uses the provider response header in USD. A dash indicates missing cost data.
+The older HTML tests used multi-step agent sessions. Compare within the document
+suite when assessing generation speed and token usage.
+
+### Reproduction
+
+Run from the project root with Python 3.13 and Docker Desktop.
+
+```powershell
+python -m pip install requests pymupdf python-docx openpyxl
+docker build -t bench-docs -f runner/documents.Dockerfile runner
+docker build -t bench-render -f runner/render.Dockerfile runner
+python runner/build_docs.py
+python runner/score_docs.py
+python runner/test_documents.py
+```
+
+The commands reuse recorded builds and recreate missing render caches. The
+scorer publishes the dashboard once all runs are present. To generate new
+responses, use a separate clean checkout without the 12 document test folders
+and run `python runner/docbench.py` before the build step. This makes billable
+requests using the JSON-compatible OpenCode configuration under
+`~/.config/opencode/opencode.jsonc`, provider `litellm-remote` and its file-based
+API key. Existing usage records are skipped. Each run retains the exact prompt,
+generator source as plain text, usage, build status, score and available outputs.
+Do not execute model-generated scripts on the host.
+
+## Results for 14 December 2026
+
+The document suite recorded **48 runs, 45 files, 42 perfect scores and three
+failed runs**. The dashboard also retains the three original browser tests.
+The table below covers documents alone. Scores use all 12 tasks per model.
+
+| Model | Points | Score | Build (min) | Seconds/task | Tokens/task | Errors | Cost (USD) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| DeepSeek V4.1 Flash Max | 120/120 | 100% | 23.21 | 116.05 | 14,525 | 0 | 0.3181 |
+| DeepSeek V4.1 Flash Low | 110/120 | 91.67% | 6.46 | 32.32 | 4,066 | 1 | 0.0859 |
+| GLM-5.3 Max | 110/120 | 91.67% | 65.25 | 326.27 | 16,690 | 1 | Unknown |
+| DeepSeek V4.1 Flash No-think | 107/120 | 89.17% | 2.17 | 10.87 | 1,362 | 1 | Unknown |
+
+| Task (points out of 10) | Flash Max | Flash Low | GLM Max | Flash No-think |
+| --- | ---: | ---: | ---: | ---: |
+| Finance PDF | 10 | 10 | 10 | 10 |
+| General PDF | 10 | 10 | 10 | 10 |
+| Science PDF | 10 | 0 | 10 | 10 |
+| Engineering PDF | 10 | 10 | 10 | 0 |
+| Finance DOCX | 10 | 10 | 10 | 10 |
+| General DOCX | 10 | 10 | 0 | 9 |
+| Science DOCX | 10 | 10 | 10 | 10 |
+| Engineering DOCX | 10 | 10 | 10 | 10 |
+| Finance XLSX | 10 | 10 | 10 | 10 |
+| General XLSX | 10 | 10 | 10 | 9 |
+| Science XLSX | 10 | 10 | 10 | 9 |
+| Engineering XLSX | 10 | 10 | 10 | 10 |
+
+### Failures and scoring decisions
+
+- Flash Low's science PDF and No-think's engineering PDF failed at runtime.
+  Both scripts tried to import Drawing from reportlab.platypus. Neither
+  produced a file. Each received zero points and one error.
+- The GLM general DOCX request was stopped at the user's direction after
+  1,129.354 seconds (18 min 49 s), measured from the established connection
+  at 00:52:28 to 01:11:17 in Riyadh. The client received no response, script
+  or file. The cause of the delay is unknown. This was a manual cancellation
+  before the 30-minute HTTP read timeout. It counts as 0/10 and one error.
+  The elapsed wait is included in build and time per task. The token average
+  covers 11 responses totaling 183,589 tokens. Reported costs for those 11
+  totaled $0.7997. Any charge for the interrupted request is unknown.
+- The provider omitted costs on all 12 No-think responses. Missing values
+  are left blank in the records and displayed as a dash on the dashboard.
+- No-think named Drama in the general DOCX and Crafts in the general XLSX.
+  History led with 57 seats, 24 ahead of Poetry. Its science workbook named
+  Slate when Coral led at 9.75 g/mL, 1.25 above Amber. Each lost one point
+  for its written comparison. All 16 workbooks passed formula checks.
+- An initial pilot used an 8,192-token cap and began retries at 32,768.
+  The pilot was stopped and set aside. All 48 published attempts started
+  fresh without an explicit token limit. Pilot time, tokens and any charges
+  are excluded. No scripts were repaired and no second attempts were scored.
+
+These results describe one run per model and task. Generation time includes
+provider latency under concurrent load. A manual cancellation can affect both
+the score and timing substantially. The dashboard's rounded percentages and
+token abbreviations are computed from the individual records.

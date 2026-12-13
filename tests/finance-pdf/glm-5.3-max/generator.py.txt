@@ -1,0 +1,108 @@
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.platypus import Flowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+NAVY, BLUE, RED = colors.HexColor("#1F4E79"), colors.HexColor("#2E75B6"), colors.HexColor("#C0504D")
+GREY, INK = colors.HexColor("#8A97A8"), colors.HexColor("#2B2B2B")
+MONEY = lambda v: f"{v:,.4f}".rstrip("0").rstrip(".")
+
+rows = [("North", 8750, 6390), ("East", 7200, 7470), ("South", 9150, 6210), ("West", 6840, 5080)]
+data = [(b, r, e, r - e) for b, r, e in rows]                 # order preserved, Profit = Revenue - Expenses
+total = sum(p for _, _, _, p in data)
+best = max(data, key=lambda d: d[3])
+second = sorted(data, key=lambda d: d[3], reverse=True)[1]
+worst = min(data, key=lambda d: d[3])
+gap = best[3] - second[3]
+
+
+class HBars(Flowable):
+    """Horizontal chart with one filled bar per item and a zero axis."""
+
+    def __init__(self, rows, width, height):
+        Flowable.__init__(self)
+        self.rows, self.width, self.height = rows, width, height
+
+    def wrap(self, aw, ah):
+        return self.width, self.height
+
+    def draw(self):
+        c = self.canv
+        vals = [v for _, v in self.rows]
+        vmax, vmin = max(vals + [0]), min(vals + [0])
+        x0, x1 = 74, self.width - 58
+        s = (x1 - x0) / (vmax - vmin or 1)
+        zx = x0 - vmin * s
+        pitch = (self.height - 26) / len(self.rows)
+        bh = min(22, pitch - 8)
+        c.setLineWidth(0.8); c.setStrokeColor(GREY)
+        c.line(zx, 6, zx, self.height - 8)
+        c.setFont("Helvetica", 7.5); c.setFillColor(GREY)
+        c.drawString(zx + 3, self.height - 8, "0")
+        c.drawRightString(self.width - 6, self.height - 8, "USD")
+        for i, (lab, v) in enumerate(self.rows):
+            y = self.height - 22 - i * pitch - bh
+            xe = zx + v * s
+            c.setFillColor(BLUE if v >= 0 else RED)
+            c.rect(min(zx, xe), y, abs(xe - zx), bh, stroke=0, fill=1)
+            c.setFillColor(INK); c.setFont("Helvetica", 9)
+            c.drawRightString(x0 - 8, y + bh / 2 - 3, lab)
+            c.setFont("Helvetica-Bold", 9)
+            if v >= 0:
+                c.drawString(xe + 5, y + bh / 2 - 3, MONEY(v))
+            else:
+                c.drawCentredString((zx + xe) / 2, y + bh + 2, MONEY(v))
+
+
+doc = SimpleDocTemplate("result.pdf", pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm,
+                        topMargin=18 * mm, bottomMargin=18 * mm, title="Branch profit", author="Finance brief")
+S = {
+    "title": ParagraphStyle("t", fontName="Helvetica-Bold", fontSize=20, leading=24, textColor=NAVY),
+    "sub": ParagraphStyle("s", fontName="Helvetica", fontSize=9.5, leading=13, textColor=colors.HexColor("#5A6572")),
+    "h2": ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=11.5, leading=15, textColor=NAVY, spaceBefore=10, spaceAfter=4),
+    "body": ParagraphStyle("b", fontName="Helvetica", fontSize=9.5, leading=13.5, textColor=INK),
+}
+
+tbl = [["Branch", "Revenue", "Expenses", "Profit (USD)"]] \
+    + [[b, MONEY(r), MONEY(e), MONEY(p)] for b, r, e, p in data] \
+    + [["Total", "", "", MONEY(total)]]
+t = Table(tbl, colWidths=[108] + [(doc.width - 108) / 3.0] * 3, hAlign="LEFT")
+st = [
+    ("BACKGROUND", (0, 0), (-1, 0), NAVY),
+    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+    ("FONTSIZE", (0, 0), (-1, -1), 9.5),
+    ("ROWBACKGROUNDS", (0, 1), (-1, 4), [colors.white, colors.HexColor("#F1F5FA")]),
+    ("BACKGROUND", (0, 5), (-1, 5), colors.HexColor("#DCE9F7")),
+    ("FONTNAME", (0, 5), (-1, 5), "Helvetica-Bold"),
+    ("LINEABOVE", (0, 5), (-1, 5), 0.9, NAVY),
+    ("LINEBELOW", (0, 0), (-1, -2), 0.4, colors.HexColor("#C7D4E4")),
+    ("BOX", (0, 0), (-1, -1), 0.8, NAVY),
+    ("ALIGN", (1, 1), (-1, -1), "RIGHT"),
+    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+    ("TOPPADDING", (0, 0), (-1, -1), 5),
+    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+]
+for i, d in enumerate(data, 1):
+    if d[3] < 0:
+        st.append(("TEXTCOLOR", (3, i), (3, i), RED))
+t.setStyle(TableStyle(st))
+
+finding = (f"<b>{best[0]}</b> posted the highest profit at <b>USD {MONEY(best[3])}</b>, ahead of runner-up "
+           f"<b>{second[0]}</b> (USD {MONEY(second[3])}) by <b>USD {MONEY(gap)}</b> ({gap / second[3]:.1%} higher).")
+limit = (f"<b>Limitation:</b> absolute profit is not adjusted for branch size, revenue mix or one-off costs, so it "
+         f"reflects contribution rather than efficiency - {worst[0]}'s USD {MONEY(worst[3])} loss, for instance, may "
+         f"say more about scale and cost structure than about performance.")
+
+doc.build([
+    Paragraph("Branch profit", S["title"]),
+    Paragraph("Finance brief - Profit = Revenue - Expenses; profit figures are in USD.", S["sub"]),
+    Spacer(1, 12),
+    t,
+    Paragraph("Profit by branch (USD)", S["h2"]),
+    HBars([(b, p) for b, _, _, p in data], doc.width, 158),
+    Paragraph("Findings", S["h2"]),
+    Paragraph(finding, S["body"]),
+    Paragraph(limit, S["body"]),
+])

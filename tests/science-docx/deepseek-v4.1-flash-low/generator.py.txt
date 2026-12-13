@@ -1,0 +1,73 @@
+from docx import Document
+from docx.shared import Pt
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+
+doc = Document()
+style = doc.styles['Normal']
+style.font.name = 'Calibri'
+style.font.size = Pt(11)
+
+p = doc.add_paragraph('Sample density', style='Title')
+p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+doc.add_heading('Dataset', level=1)
+doc.add_paragraph('The table below lists the fictional samples, their mass and volume, and the computed density.')
+
+data = [
+    ('Amber', 153, 18),
+    ('Slate', 315, 42),
+    ('Coral', 234, 24),
+    ('Pearl', 182, 28),
+]
+densities = [m / v for _, m, v in data]
+mean_density = sum(densities) / len(densities)
+
+def fmt(x):
+    return f'{x:.4f}'.rstrip('0').rstrip('.')
+
+table = doc.add_table(rows=1, cols=4)
+table.style = 'Light Grid Accent 1'
+table.alignment = WD_ALIGN_PARAGRAPH.CENTER
+hdr = table.rows[0].cells
+headers = ['Sample', 'Mass (g)', 'Volume (mL)', 'Density (g/mL)']
+for i, h in enumerate(headers):
+    hdr[i].text = h
+    for run in hdr[i].paragraphs[0].runs:
+        run.bold = True
+
+for (name, mass, vol), dens in zip(data, densities):
+    row = table.add_row().cells
+    row[0].text = name
+    row[1].text = str(mass)
+    row[2].text = str(vol)
+    row[3].text = fmt(dens)
+
+mean_row = table.add_row().cells
+mean_row[0].text = 'Mean'
+mean_row[1].text = ''
+mean_row[2].text = ''
+mean_row[3].text = fmt(mean_density)
+
+doc.add_heading('Finding', level=1)
+max_idx = densities.index(max(densities))
+runner_idx = sorted(range(len(densities)), key=lambda i: densities[i], reverse=True)[1]
+max_name = data[max_idx][0]
+max_val = fmt(densities[max_idx])
+runner_name = data[runner_idx][0]
+runner_val = fmt(densities[runner_idx])
+gap = fmt(densities[max_idx] - densities[runner_idx])
+doc.add_paragraph(
+    f'{max_name} has the highest density at {max_val} g/mL. '
+    f'This exceeds the runner-up, {runner_name} ({runner_val} g/mL), by {gap} g/mL.'
+)
+
+doc.add_heading('Limitation', level=1)
+doc.add_paragraph(
+    'These are fictional data with no information about measurement uncertainty or sample variability, '
+    'so the computed densities cannot be used to draw conclusions about real materials.'
+)
+
+footer = doc.sections[0].footer
+footer.paragraphs[0].text = 'Science brief — Sample density'
+
+doc.save('result.docx')

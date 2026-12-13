@@ -1,0 +1,129 @@
+from docx import Document
+from docx.shared import Inches, Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+
+def fmt_num(v):
+    if isinstance(v, float) and not v.is_integer():
+        return f"{v:.4f}".rstrip("0").rstrip(".")
+    return str(int(v))
+
+def shade(cell, fill):
+    tcPr = cell._tc.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), fill)
+    tcPr.append(shd)
+
+pumps = [
+    ("Alpha", 27, 36),
+    ("Beta", 34, 28),
+    ("Gamma", 23, 49),
+    ("Delta", 31, 35),
+]
+rows = [(name, rate, duration, rate * duration) for name, rate, duration in pumps]
+total = sum(row[3] for row in rows)
+best = max(rows, key=lambda row: row[3])
+runner = sorted(rows, key=lambda row: row[3], reverse=True)[1]
+gap = best[3] - runner[3]
+
+doc = Document()
+section = doc.sections[0]
+section.top_margin = Inches(0.85)
+section.bottom_margin = Inches(0.85)
+section.left_margin = Inches(0.9)
+section.right_margin = Inches(0.9)
+
+normal = doc.styles["Normal"]
+normal.font.name = "Calibri"
+normal.font.size = Pt(11)
+normal.paragraph_format.space_after = Pt(6)
+normal.paragraph_format.line_spacing = 1.15
+
+title_style = doc.styles["Title"]
+title_style.font.size = Pt(26)
+title_style.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
+
+h1 = doc.styles["Heading 1"]
+h1.font.size = Pt(14)
+h1.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
+h1.paragraph_format.space_before = Pt(12)
+h1.paragraph_format.space_after = Pt(4)
+
+title = doc.add_heading("Pump throughput", level=0)
+title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+subtitle = doc.add_paragraph("Engineering brief — fictional dataset")
+subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
+subtitle.runs[0].italic = True
+subtitle.runs[0].font.color.rgb = RGBColor(0x59, 0x59, 0x59)
+
+doc.add_heading("Throughput summary", level=1)
+doc.add_paragraph("Output is computed as Rate (liters/min) × Duration (min); results are shown in liters.")
+
+headers = ["Pump", "Rate (liters/min)", "Duration (min)", "Output (liters)"]
+table = doc.add_table(rows=1, cols=4)
+table.style = "Table Grid"
+table.alignment = WD_TABLE_ALIGNMENT.CENTER
+table.autofit = False
+widths = [Inches(1.4), Inches(1.45), Inches(1.4), Inches(1.45)]
+
+for i, width in enumerate(widths):
+    table.columns[i].width = width
+
+for i, header in enumerate(headers):
+    cell = table.rows[0].cells[i]
+    cell.width = widths[i]
+    paragraph = cell.paragraphs[0]
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT if i == 0 else WD_ALIGN_PARAGRAPH.CENTER
+    run = paragraph.add_run(header)
+    run.bold = True
+    shade(cell, "D9EAF7")
+
+for name, rate, duration, output in rows:
+    cells = table.add_row().cells
+    values = [name, fmt_num(rate), fmt_num(duration), fmt_num(output)]
+    for i, value in enumerate(values):
+        cells[i].width = widths[i]
+        paragraph = cells[i].paragraphs[0]
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT if i == 0 else WD_ALIGN_PARAGRAPH.CENTER
+        paragraph.add_run(value)
+
+cells = table.add_row().cells
+values = ["Total", "", "", fmt_num(total)]
+for i, value in enumerate(values):
+    cells[i].width = widths[i]
+    paragraph = cells[i].paragraphs[0]
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT if i == 0 else WD_ALIGN_PARAGRAPH.CENTER
+    run = paragraph.add_run(value)
+    run.bold = True
+    shade(cells[i], "E2F0D9")
+
+doc.add_heading("Finding", level=1)
+doc.add_paragraph(
+    f"{best[0]} has the highest output at {fmt_num(best[3])} liters. "
+    f"It exceeds the runner-up, {runner[0]} ({fmt_num(runner[3])} liters), "
+    f"by {fmt_num(gap)} liters."
+)
+
+doc.add_heading("Limitation", level=1)
+doc.add_paragraph(
+    "These fictional four-pump totals cover only the listed operating durations; "
+    "without context on operating conditions, measurement uncertainty, maintenance, "
+    "or energy use, throughput results alone should not be treated as a complete "
+    "performance or efficiency comparison."
+)
+
+footer = section.footer
+footer.is_linked_to_previous = False
+footer_paragraph = footer.paragraphs[0]
+footer_paragraph.text = "Pump throughput | Engineering brief"
+footer_paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+for run in footer_paragraph.runs:
+    run.font.size = Pt(8)
+    run.font.color.rgb = RGBColor(0x59, 0x59, 0x59)
+
+doc.save("result.docx")

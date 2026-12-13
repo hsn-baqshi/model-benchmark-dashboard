@@ -1,0 +1,143 @@
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.colors import HexColor, white
+from reportlab.pdfbase.pdfmetrics import stringWidth
+
+W, H = A4
+M = 56
+c = canvas.Canvas("result.pdf", pagesize=A4)
+c.setTitle("Pump throughput")
+
+navy = HexColor("#1F3A5F")
+accent = HexColor("#2E86AB")
+light = HexColor("#EAF2F8")
+grid = HexColor("#B7C9D6")
+gray = HexColor("#5A6B7A")
+
+def wrap(txt, x, y, maxw, font="Helvetica", size=10, leading=14):
+    c.setFont(font, size)
+    line = ""
+    for w in txt.split():
+        t = (line + " " + w).strip()
+        if stringWidth(t, font, size) > maxw and line:
+            c.drawString(x, y, line)
+            y -= leading
+            line = w
+        else:
+            line = t
+    if line:
+        c.drawString(x, y, line)
+        y -= leading
+    return y
+
+c.setFillColor(navy)
+c.setFont("Helvetica-Bold", 20)
+c.drawString(M, H - 70, "Pump throughput")
+c.setFillColor(gray)
+c.setFont("Helvetica", 10)
+c.drawString(M, H - 88, "Engineering brief  |  Fictional dataset")
+c.setStrokeColor(grid)
+c.setLineWidth(1)
+c.line(M, H - 104, W - M, H - 104)
+
+rows = [
+    ("Pump", "Rate (liters/min)", "Duration (min)", "Output (liters)"),
+    ("Alpha", "27", "36", "972"),
+    ("Beta", "34", "28", "952"),
+    ("Gamma", "23", "49", "1127"),
+    ("Delta", "31", "35", "1085"),
+    ("Total", "", "", "4136"),
+]
+widths = [120, 120, 120, 123]
+row_h = 26
+table_top = H - 140
+table_x = M
+total_w = sum(widths)
+
+for i, row in enumerate(rows):
+    y_top = table_top - i * row_h
+    y = y_top - row_h
+    if i == 0:
+        c.setFillColor(navy)
+        c.rect(table_x, y, total_w, row_h, fill=1, stroke=0)
+        c.setFillColor(white)
+        c.setFont("Helvetica-Bold", 9.5)
+    elif i == len(rows) - 1:
+        c.setFillColor(light)
+        c.rect(table_x, y, total_w, row_h, fill=1, stroke=0)
+        c.setFillColor(navy)
+        c.setFont("Helvetica-Bold", 9.5)
+    else:
+        c.setFillColor(white if i % 2 else light)
+        c.rect(table_x, y, total_w, row_h, fill=1, stroke=0)
+        c.setFillColor(HexColor("#1B2A38"))
+        c.setFont("Helvetica", 9.5)
+
+    c.setStrokeColor(grid)
+    c.setLineWidth(0.5)
+    c.rect(table_x, y, total_w, row_h, fill=0, stroke=1)
+
+    x = table_x
+    for j, cell in enumerate(row):
+        if j == 0:
+            c.drawString(x + 8, y + 8.5, cell)
+        else:
+            c.drawRightString(x + widths[j] - 8, y + 8.5, cell)
+        x += widths[j]
+
+section_y = table_top - len(rows) * row_h - 36
+c.setFillColor(navy)
+c.setFont("Helvetica-Bold", 12)
+c.drawString(M, section_y, "Output by pump (liters)")
+
+items = [("Alpha", 972), ("Beta", 952), ("Gamma", 1127), ("Delta", 1085)]
+maxv = max(v for _, v in items)
+x0 = M + 105
+x1 = W - M - 55
+bw = x1 - x0
+chart_top = section_y - 22
+bar_h = 22
+gap = 14
+chart_bottom = chart_top - (len(items) * bar_h + (len(items) - 1) * gap)
+
+c.setStrokeColor(grid)
+c.line(x0, chart_top + 4, x0, chart_bottom - 4)
+
+for i, (name, val) in enumerate(items):
+    y_top = chart_top - i * (bar_h + gap)
+    y = y_top - bar_h
+    bar_w = bw * val / maxv
+    c.setFillColor(HexColor("#1B2A38"))
+    c.setFont("Helvetica", 9.5)
+    c.drawRightString(x0 - 8, y + 7, name)
+    c.setFillColor(accent)
+    c.rect(x0, y, bar_w, bar_h, fill=1, stroke=0)
+    c.setFillColor(navy)
+    c.setFont("Helvetica-Bold", 9)
+    c.drawString(x0 + bar_w + 6, y + 7, f"{val:,}")
+
+y = chart_bottom - 38
+c.setFillColor(navy)
+c.setFont("Helvetica-Bold", 11)
+c.drawString(M, y, "Finding")
+y -= 16
+y = wrap(
+    "Gamma has the highest output at 1,127 liters. It exceeds the runner-up, Delta "
+    "(1,085 liters), by 42 liters.",
+    M, y, W - 2 * M, "Helvetica", 10, 14
+)
+
+y -= 10
+c.setFillColor(navy)
+c.setFont("Helvetica-Bold", 11)
+c.drawString(M, y, "Limitation")
+y -= 16
+wrap(
+    "The fictional data assume a constant pump rate for each full duration; real "
+    "throughput may vary with wear, viscosity, and operating conditions, so these "
+    "results should not be generalized.",
+    M, y, W - 2 * M, "Helvetica", 10, 14
+)
+
+c.showPage()
+c.save()

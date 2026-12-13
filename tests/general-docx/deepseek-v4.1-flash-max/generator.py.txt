@@ -1,0 +1,128 @@
+from docx import Document
+from docx.shared import Inches, Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+
+DATA = [
+    ("Poetry", 125, 92),
+    ("Crafts", 80, 65),
+    ("History", 140, 83),
+    ("Drama", 110, 98),
+]
+
+def fmt(n):
+    if isinstance(n, int) or float(n).is_integer():
+        return str(int(n))
+    return f"{n:.4f}".rstrip("0").rstrip(".")
+
+def shade(cell, fill):
+    tcPr = cell._tc.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:fill"), fill)
+    tcPr.append(shd)
+
+doc = Document()
+sec = doc.sections[0]
+sec.top_margin = Inches(0.8)
+sec.bottom_margin = Inches(0.8)
+sec.left_margin = Inches(0.9)
+sec.right_margin = Inches(0.9)
+
+styles = doc.styles
+styles["Normal"].font.name = "Calibri"
+styles["Normal"].font.size = Pt(10.5)
+styles["Title"].font.size = Pt(24)
+styles["Title"].font.bold = True
+styles["Title"].font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
+styles["Heading 1"].font.size = Pt(14)
+styles["Heading 1"].font.bold = True
+styles["Heading 1"].font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
+
+title = doc.add_heading("Library events", level=0)
+title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+subtitle = doc.add_paragraph("Brief on booked and available seats for four fictional library events.")
+subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
+for run in subtitle.runs:
+    run.italic = True
+    run.font.size = Pt(11)
+    run.font.color.rgb = RGBColor(0x59, 0x59, 0x59)
+
+doc.add_heading("Purpose", level=1)
+doc.add_paragraph(
+    "This brief summarizes capacity, bookings, and available seats for four library events. "
+    "Available seats are calculated as capacity minus booked seats."
+)
+
+doc.add_heading("Event capacity", level=1)
+table = doc.add_table(rows=1, cols=4)
+table.style = "Table Grid"
+table.alignment = WD_TABLE_ALIGNMENT.CENTER
+table.autofit = False
+
+headers = ["Event", "Capacity", "Booked", "Available (seats)"]
+for i, text in enumerate(headers):
+    cell = table.rows[0].cells[i]
+    cell.text = text
+    cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.LEFT if i == 0 else WD_ALIGN_PARAGRAPH.CENTER
+    cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+    for run in cell.paragraphs[0].runs:
+        run.bold = True
+        run.font.size = Pt(10.5)
+        run.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+    shade(cell, "1F4E79")
+
+for name, capacity, booked in DATA:
+    available = capacity - booked
+    cells = table.add_row().cells
+    values = [name, fmt(capacity), fmt(booked), fmt(available)]
+    for i, value in enumerate(values):
+        cells[i].text = value
+        cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.LEFT if i == 0 else WD_ALIGN_PARAGRAPH.CENTER
+        cells[i].vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+
+total_available = sum(capacity - booked for _, capacity, booked in DATA)
+cells = table.add_row().cells
+values = ["Total", "—", "—", fmt(total_available)]
+for i, value in enumerate(values):
+    cells[i].text = value
+    cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.LEFT if i == 0 else WD_ALIGN_PARAGRAPH.CENTER
+    cells[i].vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+    shade(cells[i], "D9EAF7")
+    for run in cells[i].paragraphs[0].runs:
+        run.bold = True
+
+widths = [Inches(2.1), Inches(1.1), Inches(1.1), Inches(1.4)]
+for row in table.rows:
+    for i, cell in enumerate(row.cells):
+        cell.width = widths[i]
+
+note = doc.add_paragraph("Note: Available = Capacity − Booked. All counts are seats.")
+note.runs[0].italic = True
+note.runs[0].font.size = Pt(9)
+
+doc.add_heading("Finding", level=1)
+finding = doc.add_paragraph()
+finding.add_run("History").bold = True
+finding.add_run(
+    " has the highest availability at 57 seats—24 seats more than runner-up Poetry (33 seats)."
+)
+
+doc.add_heading("Data limitation", level=1)
+doc.add_paragraph(
+    "A key limitation is that the figures may represent only a single snapshot: cancellations, "
+    "waitlists, and no-shows could mean available seats do not reflect final attendance or closing availability."
+)
+
+footer = sec.footer
+footer.is_linked_to_previous = False
+footer_para = footer.paragraphs[0]
+footer_para.text = "Library events brief | Fictional dataset"
+footer_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+for run in footer_para.runs:
+    run.font.size = Pt(8)
+    run.font.color.rgb = RGBColor(0x59, 0x59, 0x59)
+
+doc.save("result.docx")

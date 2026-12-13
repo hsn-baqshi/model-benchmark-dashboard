@@ -1,0 +1,139 @@
+"""Create result.docx: a polished science brief titled "Sample density" (fictional data)."""
+
+from docx import Document
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH as ALIGN
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Inches, Pt, RGBColor
+
+DATA = [("Amber", 153, 18), ("Slate", 315, 42), ("Coral", 234, 24), ("Pearl", 182, 28)]
+GREY, ACCENT, BAND = "595959", "1F4E79", "DEEAF6"
+
+
+def num(x):
+    """Exact value, up to four decimals, without trailing zeros."""
+    return f"{x:.4f}".rstrip("0").rstrip(".")
+
+
+def shade(cell, fill):
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:fill"), fill)
+    cell._tc.get_or_add_tcPr().append(shd)
+
+
+def put(cell, text, bold=False, align=ALIGN.LEFT, fill=None, color=None):
+    p = cell.paragraphs[0]
+    run = p.add_run(text)
+    run.bold = bold
+    run.font.size = Pt(10.5)
+    if color:
+        run.font.color.rgb = RGBColor.from_string(color)
+    if fill:
+        shade(cell, fill)
+    p.alignment = align
+
+
+def page_number(par):
+    """Append a live PAGE field to *par*; return the run for further styling."""
+    run = par.add_run()
+    r = run._r
+
+    def fld(kind):
+        el = OxmlElement("w:fldChar")
+        el.set(qn("w:fldCharType"), kind)
+        r.append(el)
+
+    instr = OxmlElement("w:instrText")
+    instr.set(qn("xml:space"), "preserve")
+    instr.text = " PAGE "
+    cached = OxmlElement("w:t")
+    cached.text = "1"
+    fld("begin"); r.append(instr); fld("separate"); r.append(cached); fld("end")
+    return run
+
+
+rows = [(name, mass, vol, mass / vol) for name, mass, vol in DATA]
+densities = [rho for _, _, _, rho in rows]
+mean = sum(densities) / len(densities)
+ranked = sorted(rows, key=lambda r: r[3], reverse=True)
+top, runner, gap = ranked[0], ranked[1], ranked[0][3] - ranked[1][3]
+
+doc = Document()
+doc.core_properties.title = "Sample density"
+
+doc.add_paragraph("Sample density", style="Title")
+tag = doc.add_paragraph().add_run("Science brief · fictional dataset")
+tag.italic = True
+tag.font.size = Pt(11)
+tag.font.color.rgb = RGBColor.from_string(GREY)
+
+doc.add_heading("Overview", level=1)
+doc.add_paragraph(
+    "Four samples (Amber, Slate, Coral and Pearl) each contribute one mass and one volume reading. "
+    "Density is derived as Mass (g) ÷ Volume (mL) and expressed in g/mL; the original record order "
+    "is preserved and the table closes with the mean of the density column."
+)
+
+doc.add_heading("Data", level=1)
+doc.add_paragraph("Table 1 lists the readings in original record order, with density derived per row.")
+
+table = doc.add_table(rows=1, cols=4)
+table.style = "Table Grid"
+table.alignment = WD_TABLE_ALIGNMENT.CENTER
+table.autofit = False
+widths = (Inches(1.6), Inches(1.3), Inches(1.4), Inches(1.7))
+for cell, width, head in zip(table.rows[0].cells, widths,
+                             ("Sample", "Mass (g)", "Volume (mL)", "Density (g/mL)")):
+    put(cell, head, bold=True, align=ALIGN.CENTER, fill=ACCENT, color="FFFFFF")
+    cell.width = width
+for name, mass, vol, rho in rows:
+    cells = table.add_row().cells
+    put(cells[0], name)
+    put(cells[1], num(mass), align=ALIGN.RIGHT)
+    put(cells[2], num(vol), align=ALIGN.RIGHT)
+    put(cells[3], num(rho), align=ALIGN.RIGHT)
+    for cell, width in zip(cells, widths):
+        cell.width = width
+mean_cells = table.add_row().cells
+put(mean_cells[0], "Mean", bold=True, fill=BAND)
+put(mean_cells[1], "—", align=ALIGN.CENTER, fill=BAND)
+put(mean_cells[2], "—", align=ALIGN.CENTER, fill=BAND)
+put(mean_cells[3], num(mean), bold=True, align=ALIGN.RIGHT, fill=BAND)
+for cell, width in zip(mean_cells, widths):
+    cell.width = width
+
+cap = doc.add_paragraph().add_run(
+    "Table 1. Density = Mass (g) ÷ Volume (mL); the Mean row averages the Density column only."
+)
+cap.italic = True
+cap.font.size = Pt(9.5)
+cap.font.color.rgb = RGBColor.from_string(GREY)
+
+doc.add_heading("Finding", level=1)
+doc.add_paragraph(
+    f"{top[0]} records the highest density at {num(top[3])} g/mL. The runner-up, {runner[0]}, sits "
+    f"at {num(runner[3])} g/mL, leaving a numeric gap of {num(gap)} g/mL — {top[0]} is about "
+    f"{gap / runner[3] * 100:.1f}% denser than {runner[0]}."
+)
+
+doc.add_heading("Limitation", level=1)
+doc.add_paragraph(
+    f"Each density rests on a single mass–volume pair, with no replicate measurements or stated "
+    f"uncertainty. Because the samples span only {num(min(densities))}–{num(max(densities))} g/mL, "
+    f"the {num(gap)} g/mL gap between {top[0]} and {runner[0]} could reflect measurement or rounding "
+    f"error rather than a genuine difference, so the ranking should be read as indicative only."
+)
+
+footer = doc.sections[0].footer.paragraphs[0]
+footer.alignment = ALIGN.CENTER
+lead = footer.add_run("Sample density · science brief · fictional data · page ")
+lead.font.size = Pt(9)
+lead.font.color.rgb = RGBColor.from_string(GREY)
+tail = page_number(footer)
+tail.font.size = Pt(9)
+tail.font.color.rgb = RGBColor.from_string(GREY)
+
+doc.save("result.docx")
+print("result.docx created")

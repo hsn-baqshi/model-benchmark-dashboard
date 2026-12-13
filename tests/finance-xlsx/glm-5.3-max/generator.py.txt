@@ -1,0 +1,87 @@
+"""Build result.xlsx — "Branch profit" finance brief: one sheet, live formulas, chart, findings."""
+
+from math import ceil
+
+from openpyxl import Workbook
+from openpyxl.chart import BarChart, Reference
+from openpyxl.chart.label import DataLabelList
+from openpyxl.chart.shapes import GraphicalProperties
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
+
+DATA = [("North", 8750, 6390), ("East", 7200, 7470),
+        ("South", 9150, 6210), ("West", 6840, 5080)]
+NUMFMT = "#,##0.####;[Red]-#,##0.####"
+NAVY, BAND, EDGE = "1F4E78", "EFF3F8", "B4C0CE"
+
+wb = Workbook()
+ws = wb.active
+ws.title = "Analysis"
+
+# Table: header in A1:D1, records in rows 2:5 (kept in order), total in row 6.
+ws.append(["Branch", "Revenue", "Expenses", "Profit"])
+for r, (name, rev, exp) in enumerate(DATA, 2):
+    ws.append([name, rev, exp, f"=B{r}-C{r}"])           # live Profit formulas
+ws.append(["Total", None, None, "=SUM(D2:D5)"])          # live total of Profit
+
+edge = Side(style="thin", color=EDGE)
+for c in ws[1]:                                          # bold styled header
+    c.font = Font(bold=True, color="FFFFFF")
+    c.fill = PatternFill("solid", fgColor=NAVY)
+    c.border = Border(left=edge, right=edge, top=edge, bottom=edge)
+    c.alignment = Alignment(horizontal="center", vertical="center")
+for r in range(2, 7):                                    # body + total styling
+    for col in range(1, 5):
+        cell = ws.cell(row=r, column=col)
+        cell.border = Border(left=edge, right=edge, bottom=edge,
+                             top=Side(style="medium", color=NAVY) if r == 6 else edge)
+        if col > 1:
+            cell.number_format = NUMFMT
+            cell.alignment = Alignment(horizontal="right")
+        if r == 6:
+            cell.font = Font(bold=True)
+            cell.fill = PatternFill("solid", fgColor="D9E2F3")
+        elif r % 2 == 0:
+            cell.fill = PatternFill("solid", fgColor=BAND)
+
+ws.freeze_panes = "A2"                                   # freeze top row
+for col in range(1, 5):                                  # fit column widths
+    ws.column_dimensions[get_column_letter(col)].width = max(11, len(ws.cell(1, col).value) + 4)
+
+# Native column chart of D2:D5, category labels from A2:A5.
+chart = BarChart()
+chart.type = "col"
+chart.title = "Profit by branch (USD)"
+chart.x_axis.title, chart.y_axis.title = "Branch", "USD"
+chart.y_axis.numFmt = "#,##0"
+chart.x_axis.delete = chart.y_axis.delete = False
+chart.legend = None
+chart.gapWidth = 60
+chart.add_data(Reference(ws, min_col=4, min_row=1, max_row=5), titles_from_data=True)
+chart.set_categories(Reference(ws, min_col=1, min_row=2, max_row=5))
+chart.series[0].graphicalProperties = GraphicalProperties(solidFill=NAVY)
+chart.dataLabels = DataLabelList(showVal=True)
+chart.width, chart.height = 13.5, 8.5
+ws.add_chart(chart, "F2")                                # right of table, clear of text
+
+# Brief below row 6: title, unit, finding, limitation.
+notes = [
+    ("Branch profit", True),
+    ("Unit: USD — all monetary values are in United States dollars.", False),
+    ("Finding: South posts the highest profit at 2,940 USD; runner-up North earns 2,360 USD, "
+     "so South leads by a gap of 580 USD (about 24.6% more).", False),
+    ("Limitation: These single-period figures omit branch size, staffing and one-off costs, "
+     "so profit alone cannot explain the gap between branches.", False),
+]
+for i, (text, is_title) in enumerate(notes):
+    row = 8 + i                                          # row 7 left blank
+    ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=4)
+    cell = ws.cell(row=row, column=1, value=text)
+    cell.alignment = Alignment(wrap_text=True, vertical="top")
+    if is_title:
+        cell.font = Font(bold=True, size=14, color=NAVY)
+        ws.row_dimensions[row].height = 22
+    else:
+        ws.row_dimensions[row].height = 15 * ceil(len(text) / 38) + 6
+
+wb.save("result.xlsx")

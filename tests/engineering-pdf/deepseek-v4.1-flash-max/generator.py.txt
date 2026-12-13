@@ -1,0 +1,226 @@
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.colors import HexColor
+from reportlab.pdfbase.pdfmetrics import stringWidth
+
+W, H = A4
+L = 45
+R = W - 45
+CW = R - L
+INK = HexColor("#1F2937")
+MUTED = HexColor("#64748B")
+ACCENT = HexColor("#1F4E79")
+BAR = HexColor("#2F75B5")
+GRID = HexColor("#D8E2EC")
+ROW = HexColor("#F6F9FC")
+TOTALBG = HexColor("#EAF2F8")
+WHITE = HexColor("#FFFFFF")
+
+def fmt(n):
+    n = float(n)
+    if abs(n - round(n)) < 1e-9:
+        return f"{int(round(n)):,}"
+    return f"{n:,.4f}".rstrip("0").rstrip(".")
+
+def wrap(text, font, size, width):
+    lines, line = [], ""
+    for word in text.split():
+        test = word if not line else line + " " + word
+        if stringWidth(test, font, size) <= width:
+            line = test
+        else:
+            if line:
+                lines.append(line)
+            line = word
+    if line:
+        lines.append(line)
+    return lines
+
+def para(c, text, x, y, width, font, size, leading, color):
+    c.setFillColor(color)
+    c.setFont(font, size)
+    for line in wrap(text, font, size, width):
+        c.drawString(x, y, line)
+        y -= leading
+    return y
+
+records = [("Alpha", 27, 36), ("Beta", 34, 28), ("Gamma", 23, 49), ("Delta", 31, 35)]
+rows = [(name, rate, duration, rate * duration) for name, rate, duration in records]
+total = sum(r[3] for r in rows)
+high = max(rows, key=lambda r: r[3])
+runner = max((r for r in rows if r is not high), key=lambda r: r[3])
+gap = high[3] - runner[3]
+pct = (gap / runner[3] * 100) if runner[3] else 0
+
+finding = (
+    f"{high[0]} has the highest output at {fmt(high[3])} L; "
+    f"{runner[0]} is runner-up at {fmt(runner[3])} L "
+    f"(gap: {fmt(gap)} L, {pct:.2f}%)."
+)
+limitation = (
+    "Single deterministic runs without replicates or uncertainty data: "
+    f"the ranking and {fmt(gap)} L gap may not be statistically stable or generalizable."
+)
+
+c = canvas.Canvas("result.pdf", pagesize=A4)
+c.setTitle("Pump throughput")
+c.setSubject("Engineering brief for a fictional pump dataset")
+
+y = H - 67
+c.setFillColor(INK)
+c.setFont("Helvetica-Bold", 24)
+c.drawString(L, y, "Pump throughput")
+
+y -= 19
+c.setFillColor(MUTED)
+c.setFont("Helvetica", 9.5)
+c.drawString(L, y, "Engineering brief  |  fictional pump dataset")
+
+y -= 12
+c.setStrokeColor(ACCENT)
+c.setLineWidth(1.2)
+c.line(L, y, R, y)
+
+y -= 24
+c.setFillColor(ACCENT)
+c.setFont("Helvetica-Bold", 12)
+c.drawString(L, y, "Finding")
+
+y -= 18
+y = para(c, finding, L, y, CW, "Helvetica", 10.2, 12.5, INK)
+
+y -= 10
+c.setFillColor(ACCENT)
+c.setFont("Helvetica-Bold", 12)
+c.drawString(L, y, "Limitation")
+
+y -= 18
+y = para(c, limitation, L, y, CW, "Helvetica", 10.2, 12.5, INK)
+
+y -= 20
+c.setFillColor(ACCENT)
+c.setFont("Helvetica-Bold", 12)
+c.drawString(L, y, "Computed throughput")
+
+y -= 16
+table_top = y
+headers = ["Pump", "Rate (liters/min)", "Duration (min)", "Output (liters)"]
+widths = [110, 135, 110, CW - 355]
+col = [L]
+for width in widths:
+    col.append(col[-1] + width)
+
+header_h = 25
+data_h = 23
+total_h = 25
+
+c.setFillColor(ACCENT)
+c.rect(L, table_top - header_h, CW, header_h, stroke=0, fill=1)
+c.setFillColor(WHITE)
+c.setFont("Helvetica-Bold", 8.3)
+header_y = table_top - header_h + (header_h - 8.3) / 2 + 1.5
+for i, header in enumerate(headers):
+    if i == 0:
+        c.drawString(col[i] + 8, header_y, header)
+    else:
+        c.drawCentredString((col[i] + col[i + 1]) / 2, header_y, header)
+
+c.setFont("Helvetica", 9.3)
+for i, (name, rate, duration, output) in enumerate(rows):
+    top = table_top - header_h - i * data_h
+    bottom = top - data_h
+    c.setFillColor(ROW if i % 2 else WHITE)
+    c.rect(L, bottom, CW, data_h, stroke=0, fill=1)
+    c.setStrokeColor(GRID)
+    c.setLineWidth(0.4)
+    c.line(L, bottom, R, bottom)
+    c.setFillColor(INK)
+    c.setFont("Helvetica", 9.3)
+    by = bottom + (data_h - 9.3) / 2 + 1.5
+    c.drawString(col[0] + 8, by, name)
+    c.drawRightString(col[2] - 8, by, fmt(rate))
+    c.drawRightString(col[3] - 8, by, fmt(duration))
+    c.drawRightString(col[4] - 8, by, fmt(output))
+
+top = table_top - header_h - len(rows) * data_h
+bottom = top - total_h
+c.setFillColor(TOTALBG)
+c.rect(L, bottom, CW, total_h, stroke=0, fill=1)
+c.setStrokeColor(ACCENT)
+c.setLineWidth(0.8)
+c.line(L, top, R, top)
+c.setStrokeColor(GRID)
+c.setLineWidth(0.5)
+c.line(L, bottom, R, bottom)
+
+c.setFillColor(INK)
+c.setFont("Helvetica-Bold", 9.3)
+by = bottom + (total_h - 9.3) / 2 + 1.5
+c.drawString(col[0] + 8, by, "Total")
+c.setFont("Helvetica", 9.3)
+c.setFillColor(MUTED)
+c.drawRightString(col[2] - 8, by, "—")
+c.drawRightString(col[3] - 8, by, "—")
+c.setFillColor(INK)
+c.setFont("Helvetica-Bold", 9.3)
+c.drawRightString(col[4] - 8, by, fmt(total))
+
+table_bottom = bottom
+y = table_bottom - 30
+c.setFillColor(ACCENT)
+c.setFont("Helvetica-Bold", 12)
+c.drawString(L, y, "Output comparison (liters)")
+
+first_top = y - 30
+bar_h = 24
+gap_y = 60
+n = len(rows)
+axis_bottom = first_top - (n - 1) * gap_y - bar_h - 16
+
+plot_left = L + 70
+plot_width = CW - 70 - 55
+scale_max = ((int(max(r[3] for r in rows)) + 299) // 300) * 300
+if scale_max <= 0:
+    scale_max = 300
+
+c.setStrokeColor(GRID)
+c.setLineWidth(0.4)
+for tick in range(0, int(scale_max) + 1, 300):
+    x = plot_left + tick / scale_max * plot_width
+    c.line(x, axis_bottom, x, first_top + 12)
+
+c.setStrokeColor(MUTED)
+c.setLineWidth(0.6)
+c.line(plot_left, axis_bottom, plot_left + plot_width, axis_bottom)
+
+c.setFillColor(MUTED)
+c.setFont("Helvetica", 7.8)
+for tick in range(0, int(scale_max) + 1, 300):
+    x = plot_left + tick / scale_max * plot_width
+    c.drawCentredString(x, axis_bottom - 12, str(tick))
+
+for i, (name, rate, duration, output) in enumerate(rows):
+    top = first_top - i * gap_y
+    length = output / scale_max * plot_width
+    c.setFillColor(BAR)
+    c.rect(plot_left, top - bar_h, length, bar_h, stroke=0, fill=1)
+    by = top - bar_h + (bar_h - 9.5) / 2 + 1.5
+    c.setFillColor(INK)
+    c.setFont("Helvetica", 9.3)
+    c.drawRightString(plot_left - 8, by, name)
+    c.drawString(plot_left + length + 6, by, f"{fmt(output)} L")
+
+c.setFillColor(MUTED)
+c.setFont("Helvetica", 8.2)
+c.drawCentredString(plot_left + plot_width / 2, axis_bottom - 34, "Output (liters)")
+
+c.setStrokeColor(GRID)
+c.setLineWidth(0.5)
+c.line(L, 72, R, 72)
+c.setFillColor(MUTED)
+c.setFont("Helvetica", 7.5)
+c.drawString(L, 58, "Fictional dataset  •  Output = Rate × Duration")
+c.drawRightString(R, 58, "Page 1 of 1")
+
+c.showPage()
+c.save()

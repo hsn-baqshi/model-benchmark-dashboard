@@ -1,0 +1,78 @@
+{
+  "modelId": "flash-nothink",
+  "result": "0/10",
+  "sub": "generation failed",
+  "score": 0,
+  "max": 10,
+  "time": 0.22418,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": 1650,
+  "errors": 1,
+  "cost": null,
+  "screenshot": "",
+  "link": "tests/engineering-pdf/deepseek-v4.1-flash-nothink/build.json",
+  "details": [
+    {
+      "label": "Opens and renders",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Title and unit",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Column labels",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Ordered source data",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Four correct results",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Correct labeled aggregate",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Leader, runner-up and gap",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Interpretation caveat",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "One A4 page with text in bounds",
+      "pass": false,
+      "value": "FAIL"
+    },
+    {
+      "label": "Colored header and four bars",
+      "pass": false,
+      "value": "FAIL"
+    }
+  ],
+  "stats": [
+    {
+      "label": "Tokens in / out",
+      "value": "213 / 1437"
+    },
+    {
+      "label": "Deliverable bytes",
+      "value": "0"
+    }
+  ],
+  "notes": "Traceback (most recent call last):\n  File \"<stdin>\", line 4, in <module>\nImportError: cannot import name 'Drawing' from 'reportlab.platypus' (/usr/local/lib/python3.13/site-packages/reportlab/platypus/__init__.py)\n Provider did not report cost."
+}

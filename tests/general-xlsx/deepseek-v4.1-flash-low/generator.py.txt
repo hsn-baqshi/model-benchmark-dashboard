@@ -1,0 +1,62 @@
+from openpyxl import Workbook
+from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
+from openpyxl.chart import BarChart, Reference
+
+wb = Workbook()
+ws = wb.active
+ws.title = "Analysis"
+
+headers = ["Event", "Capacity", "Booked", "Available (seats)"]
+data = [("Poetry", 125, 92), ("Crafts", 80, 65), ("History", 140, 83), ("Drama", 110, 98)]
+
+ws.append(headers)
+for r, (event, cap, booked) in enumerate(data, 2):
+    ws.cell(r, 1, event)
+    ws.cell(r, 2, cap)
+    ws.cell(r, 3, booked)
+    ws.cell(r, 4, f"=B{r}-C{r}")
+
+ws.cell(6, 1, "Total")
+ws.cell(6, 4, "=SUM(D2:D5)")
+
+header_fill = PatternFill("solid", fgColor="D9E1F2")
+thin = Side(style="thin", color="A6A6A6")
+for cell in ws[1]:
+    cell.font = Font(bold=True)
+    cell.fill = header_fill
+    cell.alignment = Alignment(horizontal="center")
+    cell.border = Border(bottom=thin)
+
+for row in ws.iter_rows(min_row=2, max_row=6, min_col=1, max_col=4):
+    for cell in row:
+        if cell.column > 1:
+            cell.alignment = Alignment(horizontal="right")
+            cell.number_format = "0.####"
+        cell.border = Border(bottom=Side(style="hair", color="D9D9D9"))
+
+ws["A6"].font = Font(bold=True)
+ws["D6"].font = Font(bold=True)
+
+ws.freeze_panes = "A2"
+for col, width in {"A": 14, "B": 12, "C": 12, "D": 20}.items():
+    ws.column_dimensions[col].width = width
+
+chart = BarChart()
+chart.type = "col"
+chart.title = "Available seats by event"
+chart.y_axis.title = "Seats"
+chart.x_axis.title = "Event"
+chart.height = 8
+chart.width = 15
+chart.add_data(Reference(ws, min_col=4, min_row=1, max_row=5), titles_from_data=True)
+chart.set_categories(Reference(ws, min_col=1, min_row=2, max_row=5))
+ws.add_chart(chart, "F2")
+
+ws["A8"] = "Library events"
+ws["A8"].font = Font(bold=True, size=14)
+ws["A9"] = "Available = Capacity - Booked (seats)"
+ws["A9"].font = Font(italic=True)
+ws["A11"] = "Finding: History has the highest availability at 57 seats, 24 more than runner-up Poetry at 33 seats."
+ws["A12"] = "Limitation: A single snapshot without dates, duration, or no-show data cannot show actual attendance or demand."
+
+wb.save("result.xlsx")

@@ -1,0 +1,78 @@
+{
+  "modelId": "glm-53",
+  "result": "10/10",
+  "sub": "checks passed",
+  "score": 10,
+  "max": 10,
+  "time": 4.76893,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": 17248,
+  "errors": 0,
+  "cost": 0.0752222,
+  "screenshot": "tests/science-pdf/glm-5.3-max/result.png",
+  "link": "tests/science-pdf/glm-5.3-max/result.pdf",
+  "details": [
+    {
+      "label": "Opens and renders",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Title and unit",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Column labels",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Ordered source data",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Four correct results",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Correct labeled aggregate",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Leader, runner-up and gap",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Interpretation caveat",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "One A4 page with text in bounds",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Colored header and four bars",
+      "pass": true,
+      "value": "PASS"
+    }
+  ],
+  "stats": [
+    {
+      "label": "Tokens in / out",
+      "value": "223 / 17025"
+    },
+    {
+      "label": "Deliverable bytes",
+      "value": "3540"
+    }
+  ],
+  "notes": ""
+}

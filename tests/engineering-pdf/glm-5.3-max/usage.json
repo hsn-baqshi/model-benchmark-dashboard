@@ -1,0 +1,19 @@
+{
+  "seconds": 230.179,
+  "usage": {
+    "completion_tokens": 13871,
+    "prompt_tokens": 220,
+    "total_tokens": 14091,
+    "completion_tokens_details": {
+      "reasoning_tokens": 11882
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 192,
+      "created_cache_tokens": 0
+    }
+  },
+  "finish": "stop",
+  "cost": "0.0613404",
+  "model": "glm-5.3-max",
+  "effort": "provider default"
+}

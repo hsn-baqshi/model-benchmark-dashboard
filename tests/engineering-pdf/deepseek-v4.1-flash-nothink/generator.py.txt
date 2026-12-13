@@ -1,0 +1,99 @@
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
+from reportlab.lib import colors
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Drawing
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.graphics.shapes import Drawing, Rect, String, Line
+from reportlab.lib.enums import TA_LEFT
+
+data = [("Alpha", 27, 36), ("Beta", 34, 28), ("Gamma", 23, 49), ("Delta", 31, 35)]
+rows = []
+total = 0.0
+for name, rate, dur in data:
+    out = rate * dur
+    total += out
+    rows.append((name, rate, dur, out))
+
+styles = getSampleStyleSheet()
+title = ParagraphStyle('t', parent=styles['Title'], fontSize=20, spaceAfter=4, textColor=colors.HexColor('#1a3a5c'))
+sub = ParagraphStyle('s', parent=styles['Normal'], fontSize=10, textColor=colors.HexColor('#555555'), spaceAfter=14)
+h2 = ParagraphStyle('h2', parent=styles['Heading2'], fontSize=12, spaceBefore=8, spaceAfter=6, textColor=colors.HexColor('#1a3a5c'))
+body = ParagraphStyle('b', parent=styles['Normal'], fontSize=9.5, leading=13, alignment=TA_LEFT)
+
+def fmt(v):
+    if v == int(v):
+        return str(int(v))
+    return f"{v:.4f}".rstrip('0').rstrip('.')
+
+table_data = [["Pump", "Rate (liters/min)", "Duration (min)", "Output (liters)"]]
+for name, rate, dur, out in rows:
+    table_data.append([name, str(rate), str(dur), fmt(out)])
+table_data.append(["Total", "", "", fmt(total)])
+
+tbl = Table(table_data, colWidths=[35*mm, 45*mm, 45*mm, 45*mm])
+tbl.setStyle(TableStyle([
+    ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#1a3a5c')),
+    ('TEXTCOLOR', (0,0), (-1,0), colors.white),
+    ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
+    ('FONTSIZE', (0,0), (-1,-1), 9.5),
+    ('ALIGN', (1,0), (-1,-1), 'RIGHT'),
+    ('ALIGN', (0,0), (0,-1), 'LEFT'),
+    ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
+    ('ROWBACKGROUNDS', (0,1), (-1,-2), [colors.white, colors.HexColor('#f0f4f8')]),
+    ('BACKGROUND', (0,-1), (-1,-1), colors.HexColor('#d6e2ee')),
+    ('FONTNAME', (0,-1), (-1,-1), 'Helvetica-Bold'),
+    ('GRID', (0,0), (-1,-1), 0.4, colors.HexColor('#aaaaaa')),
+    ('TOPPADDING', (0,0), (-1,-1), 6),
+    ('BOTTOMPADDING', (0,0), (-1,-1), 6),
+    ('LEFTPADDING', (0,0), (-1,-1), 8),
+    ('RIGHTPADDING', (0,0), (-1,-1), 8),
+]))
+
+maxv = max(r[3] for r in rows)
+bw = 220
+bheight = 120
+d = Drawing(400, bheight + 30)
+bar_h = 14
+gap = 6
+left = 60
+for i, (name, rate, dur, out) in enumerate(rows):
+    y = bheight - (i+1)*(bar_h+gap) - 4
+    w = (out / maxv) * bw
+    d.add(Rect(left, y, w, bar_h, fillColor=colors.HexColor('#3a7dd0'), strokeColor=None))
+    d.add(String(4, y+3, name, fontSize=9, fillColor=colors.black))
+    d.add(String(left + w + 4, y+3, fmt(out), fontSize=8.5, fillColor=colors.HexColor('#333333')))
+
+speeds = sorted(rows, key=lambda r: r[3], reverse=True)
+winner, runner = speeds[0], speeds[1]
+gapv = winner[3] - runner[3]
+
+finding = (f"<b>Finding.</b> {winner[0]} delivered the highest output at {fmt(winner[3])} liters "
+           f"({winner[1]} L/min × {winner[2]} min). Runner-up {runner[0]} reached {fmt(runner[3])} liters "
+           f"({runner[1]} L/min × {runner[2]} min), a gap of {fmt(gapv)} liters—{winner[0]} leads by "
+           f"{(gapv/runner[3]*100):.1f}% relative to {runner[0]}. Although {runner[0]} has the higher pumping rate, "
+           f"its shorter duration limits cumulative throughput.")
+
+limitation = ("<b>Limitation.</b> Output is computed strictly as Rate × Duration from the supplied figures; "
+              "these data capture only a single run per pump and do not account for downtime, "
+              "varying rates during the run, or measurement error, so totals should be treated as "
+              "illustrative rather than operational estimates.")
+
+doc = SimpleDocTemplate("result.pdf", pagesize=A4,
+                        leftMargin=20*mm, rightMargin=20*mm,
+                        topMargin=18*mm, bottomMargin=18*mm,
+                        title="Pump throughput", author="Engineering Brief")
+
+story = [
+    Paragraph("Pump throughput", title),
+    Paragraph("Engineering brief — fictional dataset", sub),
+    Paragraph("Recorded rates, durations and computed output", h2),
+    tbl,
+    Spacer(1, 10),
+    Paragraph("Output by item (liters)", h2),
+    d,
+    Spacer(1, 10),
+    Paragraph(finding, body),
+    Spacer(1, 6),
+    Paragraph(limitation, body),
+]
+doc.build(story)

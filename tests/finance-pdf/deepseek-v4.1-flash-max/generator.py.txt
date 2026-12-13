@@ -1,0 +1,258 @@
+import math
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
+from reportlab.lib import colors
+from reportlab.pdfbase.pdfmetrics import stringWidth
+
+W, H = A4
+M = 18 * mm
+OUT = "result.pdf"
+
+INK = colors.HexColor("#1f2d3d")
+MUTED = colors.HexColor("#5c6b7a")
+HEADER = colors.HexColor("#174a6e")
+ACCENT = colors.HexColor("#2e86de")
+POS = colors.HexColor("#2e86de")
+NEG = colors.HexColor("#c0392b")
+ALT = colors.HexColor("#f2f7fb")
+TOTAL = colors.HexColor("#dcebf7")
+GRID = colors.HexColor("#d7e1ea")
+PALE = colors.HexColor("#f8fbfe")
+
+branches = [
+    ("North", 8750, 6390),
+    ("East", 7200, 7470),
+    ("South", 9150, 6210),
+    ("West", 6840, 5080),
+]
+records = [(name, revenue, expenses, revenue - expenses) for name, revenue, expenses in branches]
+total_profit = sum(r[3] for r in records)
+
+ordered = sorted(records, key=lambda r: r[3], reverse=True)
+highest, runner = ordered[0], ordered[1]
+gap = highest[3] - runner[3]
+
+def fmt(value):
+    if isinstance(value, float) and not value.is_integer():
+        return f"{value:,.4f}".rstrip("0").rstrip(".")
+    return f"{int(value):,}"
+
+def wrap_text(text, font, size, max_width):
+    words = text.split()
+    lines = []
+    line = ""
+    for word in words:
+        candidate = (line + " " + word).strip()
+        if stringWidth(candidate, font, size) <= max_width:
+            line = candidate
+        else:
+            if line:
+                lines.append(line)
+            line = word
+    if line:
+        lines.append(line)
+    return lines
+
+def draw_para(c, text, x, y, max_width, size=9.5, leading=12, color=INK):
+    c.setFont("Helvetica", size)
+    c.setFillColor(color)
+    for line in wrap_text(text, "Helvetica", size, max_width):
+        c.drawString(x, y, line)
+        y -= leading
+    return y
+
+c = canvas.Canvas(OUT, pagesize=A4)
+c.setTitle("Branch profit")
+
+c.setFillColor(INK)
+c.setFont("Helvetica-Bold", 22)
+c.drawString(M, H - 26 * mm, "Branch profit")
+c.setFont("Helvetica", 10)
+c.setFillColor(MUTED)
+c.drawString(M, H - 35 * mm, "Fictional branch finance brief  |  Amounts in USD")
+c.setStrokeColor(ACCENT)
+c.setLineWidth(2.2)
+c.line(M, H - 41 * mm, W - M, H - 41 * mm)
+
+headers = ["Branch", "Revenue (USD)", "Expenses (USD)", "Profit (USD)"]
+table_rows = [headers] + [[r[0], fmt(r[1]), fmt(r[2]), fmt(r[3])] for r in records] + [["Total", "", "", fmt(total_profit)]]
+heights = [11 * mm] + [8.5 * mm] * len(records) + [9.5 * mm]
+fracs = [0.20, 0.26, 0.26, 0.28]
+table_x = M
+table_w = W - 2 * M
+table_top = H - 50 * mm
+col_x = [table_x]
+for f in fracs:
+    col_x.append(col_x[-1] + table_w * f)
+
+y = table_top
+for i, row in enumerate(table_rows):
+    h = heights[i]
+    by = y - h
+    if i == 0:
+        bg = HEADER
+    elif i == len(table_rows) - 1:
+        bg = TOTAL
+    elif i % 2 == 0:
+        bg = ALT
+    else:
+        bg = colors.white
+    c.setFillColor(bg)
+    c.rect(table_x, by, table_w, h, fill=1, stroke=0)
+    y = by
+table_bottom = y
+
+c.setStrokeColor(GRID)
+c.setLineWidth(0.5)
+y = table_top
+for h in heights:
+    y -= h
+    if y > table_bottom + 0.1:
+        c.line(table_x, y, table_x + table_w, y)
+for x in col_x[1:-1]:
+    c.line(x, table_top, x, table_bottom)
+c.setStrokeColor(colors.HexColor("#b7c4d1"))
+c.setLineWidth(0.8)
+c.rect(table_x, table_bottom, table_w, table_top - table_bottom, fill=0, stroke=1)
+
+y = table_top
+for i, row in enumerate(table_rows):
+    h = heights[i]
+    by = y - h
+    font = "Helvetica-Bold" if i == 0 or i == len(table_rows) - 1 else "Helvetica"
+    baseline = by + h / 2 - 3
+    for j, value in enumerate(row):
+        c.setFont(font, 9)
+        if i == 0:
+            c.setFillColor(colors.white)
+        elif i == len(table_rows) - 1:
+            c.setFillColor(INK)
+        elif j == 3 and str(value).startswith("-"):
+            c.setFillColor(NEG)
+        else:
+            c.setFillColor(INK)
+        if j == 0:
+            c.drawString(col_x[j] + 8, baseline, value)
+        else:
+            c.drawRightString(col_x[j + 1] - 8, baseline, value)
+    y = by
+
+chart_title_y = H - 110 * mm
+c.setFont("Helvetica-Bold", 12)
+c.setFillColor(INK)
+c.drawString(M, chart_title_y, "Profit by branch (USD)")
+c.setFont("Helvetica", 8.5)
+c.setFillColor(MUTED)
+c.drawRightString(W - M, chart_title_y, "Single-period snapshot")
+
+chart_top = chart_title_y - 9 * mm
+chart_h = 58 * mm
+chart_bottom = chart_top - chart_h
+chart_x = M
+chart_w = W - 2 * M
+label_w = 30 * mm
+plot_left = chart_x + label_w
+plot_right = chart_x + chart_w - 14 * mm
+plot_w = plot_right - plot_left
+
+profits = [r[3] for r in records]
+dmin = min(0, min(profits))
+dmax = max(0, max(profits))
+span = dmax - dmin if dmax != dmin else 1
+min_val = dmin - span * 0.15
+max_val = dmax + span * 0.15
+scale = plot_w / (max_val - min_val)
+zero_x = plot_left + (0 - min_val) * scale
+
+c.setFillColor(PALE)
+c.roundRect(chart_x, chart_bottom - 4 * mm, chart_w, chart_h + 8 * mm, 4 * mm, fill=1, stroke=0)
+
+for tick in (0, 1000, 2000, 3000):
+    if min_val <= tick <= max_val:
+        x = plot_left + (tick - min_val) * scale
+        c.setStrokeColor(colors.HexColor("#e4ebf2"))
+        c.setLineWidth(0.5)
+        c.line(x, chart_bottom, x, chart_top)
+        c.setFont("Helvetica", 7.5)
+        c.setFillColor(MUTED)
+        c.drawCentredString(x, chart_bottom - 10, f"{tick:,}")
+
+c.setStrokeColor(colors.HexColor("#9fb0c0"))
+c.setLineWidth(0.8)
+c.line(zero_x, chart_bottom, zero_x, chart_top)
+
+row_h = chart_h / len(records)
+bar_h = 7 * mm
+y = chart_top
+for record in records:
+    name, profit = record[0], record[3]
+    row_bottom = y - row_h
+    bar_y = row_bottom + (row_h - bar_h) / 2
+    c.setFont("Helvetica-Bold", 9)
+    c.setFillColor(INK)
+    c.drawRightString(plot_left - 8, bar_y + bar_h / 2 - 3, name)
+
+    bar_w = profit * scale
+    if profit >= 0:
+        rect_x = zero_x
+        rect_w = bar_w
+        fill = POS
+    else:
+        rect_x = zero_x + bar_w
+        rect_w = -bar_w
+        fill = NEG
+    c.setFillColor(fill)
+    c.rect(rect_x, bar_y, rect_w, bar_h, fill=1, stroke=0)
+
+    label = fmt(profit)
+    c.setFont("Helvetica", 8)
+    tw = stringWidth(label, "Helvetica", 8)
+    if profit >= 0:
+        lx = rect_x + rect_w + 6
+        if lx + tw > plot_right:
+            c.setFillColor(colors.white)
+            lx = rect_x + rect_w - tw - 6
+        else:
+            c.setFillColor(INK)
+    else:
+        lx = rect_x - 6 - tw
+        if lx < plot_left:
+            c.setFillColor(colors.white)
+            lx = rect_x + 6
+        else:
+            c.setFillColor(INK)
+    c.drawString(lx, bar_y + bar_h / 2 - 3, label)
+    y = row_bottom
+
+finding_y = H - 194 * mm
+c.setStrokeColor(GRID)
+c.setLineWidth(0.8)
+c.line(M, finding_y + 7 * mm, W - M, finding_y + 7 * mm)
+
+c.setFont("Helvetica-Bold", 11)
+c.setFillColor(ACCENT)
+c.drawString(M, finding_y, "Finding")
+finding_body = (
+    f"{highest[0]} reports the highest profit at {fmt(highest[3])} USD, "
+    f"followed by {runner[0]} at {fmt(runner[3])} USD; the gap is {fmt(gap)} USD."
+)
+draw_para(c, finding_body, M, finding_y - 5 * mm, W - 2 * M, size=9.5, leading=12)
+
+limit_y = H - 220 * mm
+c.setFont("Helvetica-Bold", 11)
+c.setFillColor(ACCENT)
+c.drawString(M, limit_y, "Limitation")
+limitation = (
+    "The table is a single-period snapshot without branch size or market context, "
+    "so higher profit does not by itself show better efficiency or sustainability."
+)
+draw_para(c, limitation, M, limit_y - 5 * mm, W - 2 * M, size=9.5, leading=12)
+
+c.setFont("Helvetica", 8)
+c.setFillColor(MUTED)
+c.drawString(M, 16 * mm, "Fictional data only. Amounts are in USD.")
+c.drawRightString(W - M, 16 * mm, "1 / 1")
+
+c.showPage()
+c.save()

@@ -1,0 +1,78 @@
+{
+  "modelId": "glm-53",
+  "result": "10/10",
+  "sub": "checks passed",
+  "score": 10,
+  "max": 10,
+  "time": 3.47497,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": 14072,
+  "errors": 0,
+  "cost": 0.061040800000000006,
+  "screenshot": "tests/science-xlsx/glm-5.3-max/result.png",
+  "link": "tests/science-xlsx/glm-5.3-max/result.xlsx",
+  "details": [
+    {
+      "label": "Opens and renders",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Title and unit",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Column labels",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Ordered source data",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Four correct results with formulas",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Correct labeled aggregate",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Leader, runner-up and gap",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Interpretation caveat",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Analysis sheet, frozen bold header",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Native chart with correct series and labels",
+      "pass": true,
+      "value": "PASS"
+    }
+  ],
+  "stats": [
+    {
+      "label": "Tokens in / out",
+      "value": "292 / 13780"
+    },
+    {
+      "label": "Deliverable bytes",
+      "value": "7515"
+    }
+  ],
+  "notes": ""
+}

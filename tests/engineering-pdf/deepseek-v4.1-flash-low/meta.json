@@ -1,0 +1,78 @@
+{
+  "modelId": "flash-low",
+  "result": "10/10",
+  "sub": "checks passed",
+  "score": 10,
+  "max": 10,
+  "time": 0.60807,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": 4598,
+  "errors": 0,
+  "cost": 0.00817409,
+  "screenshot": "tests/engineering-pdf/deepseek-v4.1-flash-low/result.png",
+  "link": "tests/engineering-pdf/deepseek-v4.1-flash-low/result.pdf",
+  "details": [
+    {
+      "label": "Opens and renders",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Title and unit",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Column labels",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Ordered source data",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Four correct results",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Correct labeled aggregate",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Leader, runner-up and gap",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Interpretation caveat",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "One A4 page with text in bounds",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Colored header and four bars",
+      "pass": true,
+      "value": "PASS"
+    }
+  ],
+  "stats": [
+    {
+      "label": "Tokens in / out",
+      "value": "239 / 4359"
+    },
+    {
+      "label": "Deliverable bytes",
+      "value": "2661"
+    }
+  ],
+  "notes": ""
+}

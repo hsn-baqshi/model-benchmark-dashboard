@@ -1,0 +1,124 @@
+from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.graphics.shapes import Drawing, Rect, String, Line
+
+PAGE_W, PAGE_H = A4
+MARGIN = 46
+
+def money(v):
+    if abs(v - round(v)) < 1e-9:
+        return f"{int(round(v)):,}"
+    return f"{v:,.4f}".rstrip("0").rstrip(".")
+
+def bar_chart(rows, width=503, height=160):
+    d = Drawing(width, height)
+    label_w = 72
+    right_pad = 70
+    left = 8
+    plot_x = left + label_w
+    plot_w = width - plot_x - right_pad
+    vals = [p for _, _, _, p in rows]
+    mx, mn = max(vals + [0]), min(vals + [0])
+    pad = (mx - mn) * 0.08 if mx != mn else 1
+    lo, hi = mn - pad, mx + pad
+    def x(v):
+        return plot_x + (v - lo) / (hi - lo) * plot_w
+    zero = x(0)
+    d.add(Line(zero, 8, zero, height - 12, strokeColor=colors.HexColor("#7A869A"), strokeWidth=0.8))
+    d.add(String(zero - 3, 2, "0", fontName="Helvetica", fontSize=7, fillColor=colors.HexColor("#5B6475")))
+    for i, (branch, _, _, profit) in enumerate(rows):
+        y = height - 40 - i * 32
+        d.add(String(0, y + 4, branch, fontName="Helvetica-Bold", fontSize=9, fillColor=colors.HexColor("#2D3748")))
+        if profit >= 0:
+            x0 = zero
+            w = x(profit) - zero
+            col = colors.HexColor("#2F6F9F")
+        else:
+            x0 = x(profit)
+            w = zero - x0
+            col = colors.HexColor("#C0504D")
+        d.add(Rect(x0, y, max(w, 0.5), 16, fillColor=col, strokeColor=None))
+        val = money(profit)
+        if profit >= 0:
+            d.add(String(x(profit) + 5, y + 4, val, fontName="Helvetica", fontSize=8.5, fillColor=colors.HexColor("#2D3748")))
+        else:
+            d.add(String(x(profit) - 32, y + 4, val, fontName="Helvetica", fontSize=8.5, fillColor=colors.HexColor("#2D3748")))
+    return d
+
+def build():
+    doc = SimpleDocTemplate(
+        "result.pdf", pagesize=A4,
+        leftMargin=MARGIN, rightMargin=MARGIN,
+        topMargin=44, bottomMargin=42,
+        title="Branch profit", author="Finance brief"
+    )
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle(
+        "BriefTitle", parent=styles["Title"], fontName="Helvetica-Bold",
+        fontSize=22, leading=25, textColor=colors.HexColor("#1F2A44"), spaceAfter=2
+    )
+    sub_style = ParagraphStyle(
+        "Sub", parent=styles["Normal"], fontName="Helvetica",
+        fontSize=9.5, leading=12, textColor=colors.HexColor("#5B6475"), spaceAfter=10
+    )
+    h2 = ParagraphStyle(
+        "H2", parent=styles["Heading2"], fontName="Helvetica-Bold",
+        fontSize=11.5, leading=14, textColor=colors.HexColor("#1F4E79"),
+        spaceBefore=10, spaceAfter=5
+    )
+    body = ParagraphStyle(
+        "Body", parent=styles["Normal"], fontName="Helvetica",
+        fontSize=9.6, leading=13, textColor=colors.HexColor("#2D3748"), spaceAfter=4
+    )
+
+    raw = [
+        ("North", 8750, 6390),
+        ("East", 7200, 7470),
+        ("South", 9150, 6210),
+        ("West", 6840, 5080),
+    ]
+    rows = [(b, r, e, r - e) for b, r, e in raw]
+    total_profit = sum(p for *_, p in rows)
+
+    tdata = [["Branch", "Revenue", "Expenses", "Profit"]]
+    for b, r, e, p in rows:
+        tdata.append([b, money(r), money(e), money(p)])
+    tdata.append(["Total", "", "", money(total_profit)])
+
+    table = Table(tdata, colWidths=[125, 124, 124, 124], repeatRows=1)
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1F4E79")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8.8),
+        ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+        ("ALIGN", (0, 0), (0, -1), "LEFT"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+        ("LEFTPADDING", (0, 0), (-1, -1), 7),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 7),
+        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#D5DAE3")),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -2), [colors.white, colors.HexColor("#F6F8FB")]),
+        ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#E8EEF6")),
+        ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+        ("LINEABOVE", (0, -1), (-1, -1), 1.0, colors.HexColor("#1F4E79")),
+    ]))
+
+    story = [
+        Paragraph("Branch profit", title_style),
+        Paragraph("Finance brief | All amounts in USD | Fictional dataset", sub_style),
+        table,
+        Spacer(1, 6),
+        Paragraph("Profit by branch (USD)", h2),
+        bar_chart(rows, width=PAGE_W - 2 * MARGIN, height=160),
+        Spacer(1, 6),
+        Paragraph("<b>Finding.</b> South has the highest profit at USD 2,940; North is the runner-up at USD 2,360, a gap of USD 580.", body),
+        Paragraph("<b>Limitation.</b> This is a fictional snapshot with only four branches and no time period or cost detail, so it cannot support causal conclusions or broad performance claims.", body),
+    ]
+    doc.build(story)
+
+if __name__ == "__main__":
+    build()

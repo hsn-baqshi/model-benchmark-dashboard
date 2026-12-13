@@ -1,0 +1,5 @@
+{
+  "seconds": 0.735,
+  "exit": 1,
+  "error": "Traceback (most recent call last):\n  File \"<stdin>\", line 2, in <module>\nImportError: cannot import name 'Drawing' from 'reportlab.platypus' (/usr/local/lib/python3.13/site-packages/reportlab/platypus/__init__.py)\n"
+}

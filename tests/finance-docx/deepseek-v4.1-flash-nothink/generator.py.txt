@@ -1,0 +1,89 @@
+from docx import Document
+from docx.shared import Pt, Inches, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+
+doc = Document()
+
+# Title
+title = doc.add_heading("Branch profit", level=0)
+
+# Section: Overview
+doc.add_heading("Overview", level=1)
+doc.add_paragraph(
+    "This brief summarizes revenue, expenses, and profit for four fictional branches. "
+    "All monetary values are expressed in USD. Profit is computed as Revenue minus Expenses."
+)
+
+# Section: Branch data
+doc.add_heading("Branch data", level=1)
+
+data = [
+    ("North", 8750, 6390),
+    ("East", 7200, 7470),
+    ("South", 9150, 6210),
+    ("West", 6840, 5080),
+]
+
+rows = []
+for name, rev, exp in data:
+    rows.append((name, rev, exp, rev - exp))
+
+total_profit = sum(r[3] for r in rows)
+
+table = doc.add_table(rows=1, cols=4)
+table.style = "Light Grid Accent 1"
+
+hdr = table.rows[0].cells
+headers = ["Branch", "Revenue", "Expenses", "Profit (USD)"]
+for i, h in enumerate(headers):
+    hdr[i].text = ""
+    p = hdr[i].paragraphs[0]
+    run = p.add_run(h)
+    run.bold = True
+
+for name, rev, exp, prof in rows:
+    cells = table.add_row().cells
+    cells[0].text = name
+    cells[1].text = f"{rev}"
+    cells[2].text = f"{exp}"
+    cells[3].text = f"{prof}"
+
+total_cells = table.add_row().cells
+total_cells[0].text = "Total"
+total_cells[1].text = ""
+total_cells[2].text = ""
+total_cells[3].text = f"{total_profit}"
+for c in total_cells:
+    for p in c.paragraphs:
+        for r in p.runs:
+            r.bold = True
+
+# Section: Finding
+doc.add_heading("Finding", level=1)
+
+sorted_rows = sorted(rows, key=lambda r: r[3], reverse=True)
+top = sorted_rows[0]
+runner = sorted_rows[1]
+gap = top[3] - runner[3]
+
+doc.add_paragraph(
+    f"{top[0]} recorded the highest profit at {top[3]} USD. "
+    f"The runner-up, {runner[0]}, posted {runner[3]} USD, "
+    f"a gap of {gap} USD."
+)
+
+# Section: Limitation
+doc.add_heading("Limitation", level=1)
+doc.add_paragraph(
+    "The dataset covers only a single reporting period and does not account for branch size, "
+    "seasonality, or local market conditions, so profitability comparisons should be interpreted "
+    "with caution."
+)
+
+# Footer
+footer = doc.sections[0].footer
+footer_para = footer.paragraphs[0]
+footer_para.text = "Branch profit brief — fictional data in USD"
+footer_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+doc.save("result.docx")

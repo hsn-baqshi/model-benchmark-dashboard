@@ -1,0 +1,154 @@
+from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+from reportlab.lib.units import mm
+from reportlab.pdfgen import canvas
+from reportlab.platypus import Paragraph, Table, TableStyle
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_LEFT, TA_CENTER
+
+data = [
+    ("Amber", 153, 18),
+    ("Slate", 315, 42),
+    ("Coral", 234, 24),
+    ("Pearl", 182, 28),
+]
+
+rows = []
+densities = []
+for name, mass, vol in data:
+    d = mass / vol
+    densities.append(d)
+    rows.append([name, str(mass), str(vol), f"{d:.4f}"])
+
+mean_d = sum(densities) / len(densities)
+rows.append(["Mean", "", "", f"{mean_d:.4f}"])
+
+# find highest and runner-up
+pairs = sorted(zip(densities, [r[0] for r in rows[:-1]]), reverse=True)
+top_val, top_name = pairs[0]
+second_val, second_name = pairs[1]
+gap = top_val - second_val
+
+c = canvas.Canvas("result.pdf", pagesize=A4)
+W, H = A4
+margin = 18 * mm
+styles = getSampleStyleSheet()
+
+title_style = ParagraphStyle("title", parent=styles["Title"], fontName="Helvetica-Bold",
+                             fontSize=20, leading=24, alignment=TA_LEFT, spaceAfter=2,
+                             textColor=colors.HexColor("#1a2b4a"))
+sub_style = ParagraphStyle("sub", parent=styles["Normal"], fontName="Helvetica",
+                           fontSize=10.5, leading=14, textColor=colors.HexColor("#555555"),
+                           spaceAfter=14)
+h2_style = ParagraphStyle("h2", parent=styles["Heading2"], fontName="Helvetica-Bold",
+                          fontSize=12.5, leading=16, textColor=colors.HexColor("#1a2b4a"),
+                          spaceBefore=6, spaceAfter=6)
+body_style = ParagraphStyle("body", parent=styles["Normal"], fontName="Helvetica",
+                            fontSize=10, leading=14, textColor=colors.HexColor("#222222"),
+                            spaceAfter=6)
+
+y = H - margin
+
+title = Paragraph("Sample density", title_style)
+w, h = title.wrap(W - 2*margin, 100)
+title.drawOn(c, margin, y - h)
+y -= h
+
+sub = Paragraph("A science brief on mass, volume, and computed density across four fictional samples. "
+                "Density is calculated as mass (g) divided by volume (mL), expressed in g/mL.", sub_style)
+w, h = sub.wrap(W - 2*margin, 100)
+sub.drawOn(c, margin, y - h)
+y -= h + 6
+
+# Table
+h2 = Paragraph("Measurements", h2_style)
+w, h = h2.wrap(W - 2*margin, 100)
+h2.drawOn(c, margin, y - h)
+y -= h + 4
+
+table_data = [["Sample", "Mass (g)", "Volume (mL)", "Density (g/mL)"]] + rows
+col_widths = [(W - 2*margin) * x for x in (0.28, 0.24, 0.24, 0.24)]
+tbl = Table(table_data, colWidths=col_widths, hAlign="LEFT")
+tbl.setStyle(TableStyle([
+    ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#34547e")),
+    ("TEXTCOLOR", (0,0), (-1,0), colors.white),
+    ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"),
+    ("FONTSIZE", (0,0), (-1,-1), 10),
+    ("FONTNAME", (0,1), (-1,-2), "Helvetica"),
+    ("FONTNAME", (0,-1), (-1,-1), "Helvetica-Bold"),
+    ("BACKGROUND", (0,-1), (-1,-1), colors.HexColor("#e8eef6")),
+    ("ALIGN", (1,0), (-1,-1), "RIGHT"),
+    ("ALIGN", (0,0), (0,-1), "LEFT"),
+    ("VALIGN", (0,0), (-1,-1), "MIDDLE"),
+    ("GRID", (0,0), (-1,-1), 0.4, colors.HexColor("#b0bccd")),
+    ("TOPPADDING", (0,0), (-1,-1), 6),
+    ("BOTTOMPADDING", (0,0), (-1,-1), 6),
+    ("LEFTPADDING", (0,0), (-1,-1), 8),
+    ("RIGHTPADDING", (0,0), (-1,-1), 8),
+]))
+tw, th = tbl.wrap(W - 2*margin, H)
+tbl.drawOn(c, margin, y - th)
+y -= th + 14
+
+# Finding
+h2b = Paragraph("Finding", h2_style)
+w, h = h2b.wrap(W - 2*margin, 100)
+h2b.drawOn(c, margin, y - h)
+y -= h + 4
+
+finding_text = (f"{top_name} shows the highest density at <b>{top_val:.4f} g/mL</b>. "
+                f"This exceeds the runner-up, {second_name} ({second_val:.4f} g/mL), "
+                f"by a margin of <b>{gap:.4f} g/mL</b>.")
+finding = Paragraph(finding_text, body_style)
+w, h = finding.wrap(W - 2*margin, 200)
+finding.drawOn(c, margin, y - h)
+y -= h + 6
+
+limit = Paragraph("<b>Limitation.</b> The dataset is fictional and contains only four samples with a single "
+                  "measurement each; without replicate trials or measurement uncertainty, the computed "
+                  "densities cannot be used to draw reliable conclusions about real materials.", body_style)
+w, h = limit.wrap(W - 2*margin, 200)
+limit.drawOn(c, margin, y - h)
+y -= h + 14
+
+# Chart
+h2c = Paragraph("Density comparison", h2_style)
+w, h = h2c.wrap(W - 2*margin, 100)
+h2c.drawOn(c, margin, y - h)
+y -= h + 6
+
+chart_left = margin + 30*mm
+chart_right = W - margin - 22*mm
+bar_area_w = chart_right - chart_left
+max_d = max(densities)
+bar_h = 16
+gap_b = 8
+chart_top = y
+
+# axis max rounded
+axis_max = max_d * 1.15
+for i, (val, name) in enumerate(zip(densities, [r[0] for r in rows[:-1]])):
+    by = chart_top - (i+1)*bar_h - i*gap_b
+    c.setFont("Helvetica-Bold", 9)
+    c.setFillColor(colors.HexColor("#1a2b4a"))
+    c.drawRightString(chart_left - 4, by + 4, name)
+    c.setFillColor(colors.HexColor("#34547e"))
+    bw = bar_area_w * (val / axis_max)
+    c.rect(chart_left, by, bw, bar_h, fill=1, stroke=0)
+    c.setFillColor(colors.HexColor("#222222"))
+    c.setFont("Helvetica", 8.5)
+    c.drawString(chart_left + bw + 4, by + 4, f"{val:.4f}")
+
+# axis line
+axis_y = chart_top - 4*(bar_h + gap_b) + gap_b - 2
+c.setStrokeColor(colors.HexColor("#888888"))
+c.setLineWidth(0.6)
+c.line(chart_left, axis_y, chart_left + bar_area_w, axis_y)
+c.setFont("Helvetica", 7.5)
+c.setFillColor(colors.HexColor("#666666"))
+c.drawString(chart_left + bar_area_w/2 - 20, axis_y - 12, "Density (g/mL)")
+
+y = axis_y - 22
+
+c.showPage()
+c.save()
