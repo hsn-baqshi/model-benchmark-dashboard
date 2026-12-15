@@ -2,7 +2,7 @@
    Edit in-app and Export, or edit this file directly. Schema: README.md. */
 window.BENCH_BASE = {
   "suite": "Local model benchmarks",
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "scoring": "Binary feature checks on browser results and generated documents. See README for the document rubric.",
   "models": [
     {
@@ -32,6 +32,13 @@ window.BENCH_BASE = {
       "effort": "Max",
       "color": "#b08a3e",
       "model": "glm-5.3-max"
+    },
+    {
+      "id": "deepseek-1217-high",
+      "name": "DeepSeek 1217",
+      "effort": "High",
+      "color": "#3d7f9e",
+      "model": "deepseek-1217-high"
     }
   ],
   "tests": [
@@ -390,6 +397,92 @@ window.BENCH_BASE = {
             }
           ],
           "notes": ""
+        },
+        {
+          "modelId": "deepseek-1217-high",
+          "result": "9/10",
+          "sub": "owner score",
+          "score": 9,
+          "max": 10,
+          "time": 15,
+          "timeUnit": "min",
+          "timeLabel": "build",
+          "tokens": 11600000,
+          "errors": 0,
+          "cost": null,
+          "screenshot": "tests/multi-dimensional-visualization/deepseek-1217-high/result.png",
+          "link": "tests/multi-dimensional-visualization/deepseek-1217-high/result.html",
+          "details": [
+            {
+              "label": "Loads with zero JS exceptions",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Covers 3D→2D through 6D→5D",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Draggable timeline / scrubbing",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Play / pause control",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Speed control (0.25×–2×)",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Loop toggle",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Live r = √(R² − d²) mathematics",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Zero external network requests",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "No horizontal overflow at 390 px",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "At least four rendered graphics",
+              "pass": true,
+              "value": "PASS"
+            }
+          ],
+          "stats": [
+            {
+              "label": "Build time",
+              "value": "15m"
+            },
+            {
+              "label": "Tokens",
+              "value": "11.6M"
+            },
+            {
+              "label": "Throughput",
+              "value": "311 tok/s"
+            },
+            {
+              "label": "Deliverable size",
+              "value": "108 KB"
+            }
+          ],
+          "notes": "Owner-scored 9/10. All ten contract checks were re-run in Chrome at 1440x1000 and 390x844 and pass: zero JS exceptions, zero external requests, 12 SVG scenes (8 with full shape content), live r/R readouts, working play/pause, scrubbing, 0.25x-2x speeds, loop and first/maximum/final jumps. One point was withheld on qualitative review: the 4D and 5D cross-sections are sampled with five slices and a 3x3 (W x V) grid, sparser than the seven-slice / 5x5 treatment of the strongest builds. Recorded generation: 15 min, 11.6M tokens at 311 tok/s."
         }
       ]
     },
