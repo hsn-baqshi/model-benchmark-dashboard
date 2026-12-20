@@ -1062,6 +1062,47 @@ function renderBars(rows){
   wireChart(el);
 }
 
+function niceNum(range, round){
+  if(!(range>0)) return 1;
+  const exp=Math.floor(Math.log10(range));
+  const f=range/Math.pow(10,exp);
+  let nf;
+  if(round){ nf=f<1.5?1:f<3?2:f<7?5:10; }
+  else { nf=f<=1?1:f<=2?2:f<=5?5:10; }
+  return nf*Math.pow(10,exp);
+}
+function autoScoreAxis(vals){
+  let lo=Math.min(...vals), hi=Math.max(...vals);
+  if(lo===hi){ const pad=Math.max(Math.abs(lo)*0.08,2); lo-=pad; hi+=pad; }
+  const pad=(hi-lo)*0.08;
+  lo=Math.max(0,lo-pad); hi=Math.min(100,hi+pad);
+  let step=niceNum((hi-lo)/4,true);
+  lo=Math.max(0,Math.floor(lo/step)*step);
+  hi=Math.min(100,Math.ceil(hi/step)*step);
+  if(hi<=lo){ hi=Math.min(100,lo+step); }
+  const ticks=[];
+  for(let v=lo; v<=hi+step*1e-6; v+=step) ticks.push(Math.round(v*1000)/1000);
+  return { min:lo, max:hi, ticks };
+}
+function niceTimeStep(range,count){
+  const raw=range/Math.max(1,count);
+  const presets=[1,2,5,10,15,30,60,120,300,600,900,1800,3600,7200,10800,21600,43200,86400,172800,604800];
+  for(const p of presets) if(p>=raw) return p;
+  return niceNum(raw,true);
+}
+function autoTimeAxis(vals){
+  let lo=Math.min(...vals), hi=Math.max(...vals);
+  if(lo===hi){ const pad=Math.max(hi*0.1,1); lo=Math.max(0,lo-pad); hi=hi+pad; }
+  const pad=(hi-lo)*0.08;
+  lo=Math.max(0,lo-pad); hi=hi+pad;
+  const step=niceTimeStep(hi-lo,4);
+  lo=Math.max(0,Math.floor(lo/step)*step);
+  hi=Math.ceil(hi/step)*step;
+  if(hi<=lo) hi=lo+step;
+  const ticks=[];
+  for(let v=lo; v<=hi+step*1e-6; v+=step) ticks.push(Math.round(v*1000)/1000);
+  return { min:lo, max:hi, ticks };
+}
 function renderScatter(rows){
   const el=document.getElementById('chart-scatter');
   if(!el) return;
@@ -1073,22 +1114,21 @@ function renderScatter(rows){
     label:chartVar('--chart-label','#3a332c'),mut:chartVar('--chart-mut','#9a8f7f'),stroke:chartVar('--chart-stroke','#f5f1ea')};
   const W=700,H=330,L=50,R=26,T=30,B=56;
   const pw=W-L-R, ph=H-T-B;
-  const rawMax=Math.max(...pts.map(p=>p.x));
-  const xmax=rawMax*1.18 || 1;
-  const x=v=>L+pw*(v/xmax);
-  const y=v=>T+ph*(1-v/110);
+  const ax=autoTimeAxis(pts.map(p=>p.x));
+  const ay=autoScoreAxis(pts.map(p=>p.y));
+  const x=v=>L+pw*((v-ax.min)/(ax.max-ax.min));
+  const y=v=>T+ph*(1-(v-ay.min)/(ay.max-ay.min));
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter plot: score versus time per task">`;
-  [0,25,50,75,100].forEach(v=>{
+  ay.ticks.forEach((v,i)=>{
     const yy=y(v);
-    s+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="${v===0?C.strong:C.grid}"/>`;
+    s+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="${i===0?C.strong:C.grid}"/>`;
     s+=`<text x="${L-8}" y="${yy+3}" text-anchor="end" fill="${C.tick}" font-size="9" font-family="var(--mono)">${v}</text>`;
   });
-  for(let i=0;i<=4;i++){
-    const v=xmax*i/4;
+  ax.ticks.forEach((v,i)=>{
     const xx=x(v);
     s+=`<line x1="${xx}" y1="${T}" x2="${xx}" y2="${T+ph}" stroke="${i===0?C.strong:C.grid}"/>`;
     s+=`<text x="${xx}" y="${T+ph+16}" text-anchor="middle" fill="${C.tick}" font-size="9" font-family="var(--mono)">${fmtAvgSeconds(v)}</text>`;
-  }
+  });
   s+=`<text x="${L+pw/2}" y="${H-8}" text-anchor="middle" fill="${C.axis}" font-size="9.5" font-family="var(--mono)" letter-spacing=".08em">TIME / TASK</text>`;
   s+=`<text x="12" y="${T+ph/2}" transform="rotate(-90 12 ${T+ph/2})" text-anchor="middle" fill="${C.axis}" font-size="9.5" font-family="var(--mono)" letter-spacing=".08em">SCORE</text>`;
   pts.forEach((p,i)=>{
