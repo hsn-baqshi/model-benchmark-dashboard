@@ -1,0 +1,54 @@
+import openpyxl
+from openpyxl.chart import BarChart, Reference
+from openpyxl.styles import Font, Alignment
+
+wb = openpyxl.Workbook()
+ws = wb.active
+ws.title = "Analysis"
+
+ws.append(["Pump", "Rate", "Duration", "Output"])
+records = [
+    ("Alpha", 27, 36),
+    ("Beta", 34, 28),
+    ("Gamma", 23, 49),
+    ("Delta", 31, 35),
+]
+
+for r, (pump, rate, duration) in enumerate(records, start=2):
+    ws.cell(r, 1, pump)
+    ws.cell(r, 2, rate)
+    ws.cell(r, 3, duration)
+    ws.cell(r, 4, f"=B{r}*C{r}")
+
+ws.cell(6, 1, "Total")
+ws.cell(6, 4, "=SUM(D2:D5)")
+
+for cell in ws[1]:
+    cell.font = Font(bold=True)
+    cell.alignment = Alignment(horizontal="center")
+
+ws.freeze_panes = "A2"
+
+for col, width in {"A": 12, "B": 10, "C": 12, "D": 12}.items():
+    ws.column_dimensions[col].width = width
+
+chart = BarChart()
+chart.title = "Pump Output (liters)"
+chart.y_axis.title = "Output (liters)"
+chart.x_axis.title = "Pump"
+
+data = Reference(ws, min_col=4, min_row=1, max_row=5)
+cats = Reference(ws, min_col=1, min_row=2, max_row=5)
+chart.add_data(data, titles_from_data=True)
+chart.set_categories(cats)
+chart.width = 16
+chart.height = 8
+ws.add_chart(chart, "F2")
+
+ws["A8"] = "Pump throughput"
+ws["A8"].font = Font(bold=True, size=14)
+ws["A9"] = "Output unit: liters (Rate [liters/min] × Duration [min])"
+ws["A11"] = "Finding: Gamma has the highest output at 1127 liters; it exceeds runner-up Delta (1085 liters) by 42 liters."
+ws["A12"] = "Limitation: This fictional dataset has no replicates or uncertainty, and rates may vary over time, so single-run totals should not be generalized."
+
+wb.save("result.xlsx")

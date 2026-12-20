@@ -1,0 +1,128 @@
+from docx import Document
+from docx.shared import Inches, Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+
+
+def fmt(x):
+    if float(x).is_integer():
+        return str(int(x))
+    return f"{x:.4f}".rstrip("0").rstrip(".")
+
+
+def shade_cell(cell, fill):
+    tcPr = cell._tc.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), fill)
+    tcPr.append(shd)
+
+
+def main():
+    doc = Document()
+
+    for sec in doc.sections:
+        sec.top_margin = Inches(0.8)
+        sec.bottom_margin = Inches(0.8)
+        sec.left_margin = Inches(0.9)
+        sec.right_margin = Inches(0.9)
+
+    doc.core_properties.title = "Library events"
+    doc.core_properties.subject = "General brief"
+
+    doc.add_paragraph("Library events", style="Title")
+
+    sub = doc.add_paragraph("General brief based on a fictional dataset")
+    sub.paragraph_format.space_after = Pt(10)
+    sub.runs[0].font.size = Pt(10)
+    sub.runs[0].font.color.rgb = RGBColor(0x59, 0x59, 0x59)
+
+    doc.add_heading("Event capacity and availability", level=1)
+
+    records = [
+        ("Poetry", 125, 92),
+        ("Crafts", 80, 65),
+        ("History", 140, 83),
+        ("Drama", 110, 98),
+    ]
+    headers = ["Event", "Capacity", "Booked", "Available (seats)"]
+
+    table = doc.add_table(rows=len(records) + 2, cols=4)
+    table.style = "Table Grid"
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = False
+
+    for j, h in enumerate(headers):
+        cell = table.cell(0, j)
+        p = cell.paragraphs[0]
+        r = p.add_run(h)
+        r.bold = True
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.RIGHT
+        shade_cell(cell, "D9E2F3")
+
+    for i, (event, cap, booked) in enumerate(records, start=1):
+        vals = [event, fmt(cap), fmt(booked), fmt(cap - booked)]
+        for j, val in enumerate(vals):
+            cell = table.cell(i, j)
+            p = cell.paragraphs[0]
+            p.add_run(val)
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.RIGHT
+
+    total_row = len(records) + 1
+    total_available = sum(cap - booked for _, cap, booked in records)
+    totals = ["Total", "—", "—", fmt(total_available)]
+
+    for j, val in enumerate(totals):
+        cell = table.cell(total_row, j)
+        p = cell.paragraphs[0]
+        r = p.add_run(val)
+        r.bold = True
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.RIGHT
+        shade_cell(cell, "F2F2F2")
+
+    widths = [Inches(2.0), Inches(1.2), Inches(1.2), Inches(1.7)]
+    for idx, w in enumerate(widths):
+        table.columns[idx].width = w
+        for row in table.rows:
+            row.cells[idx].width = w
+
+    for row in table.rows:
+        for cell in row.cells:
+            for p in cell.paragraphs:
+                p.paragraph_format.space_before = Pt(0)
+                p.paragraph_format.space_after = Pt(0)
+
+    spacer = doc.add_paragraph()
+    spacer.paragraph_format.space_after = Pt(2)
+
+    doc.add_heading("Finding and limitation", level=1)
+
+    p = doc.add_paragraph()
+    p.add_run("Finding: ").bold = True
+    p.add_run(
+        "History had the highest availability with 57 seats, "
+        "24 seats more than the runner-up Poetry (33 seats)."
+    )
+
+    p = doc.add_paragraph()
+    p.add_run("Limitation: ").bold = True
+    p.add_run(
+        "The figures are an undated snapshot and do not specify whether holds, "
+        "cancellations, or no-shows are included, so they should not be generalized."
+    )
+
+    footer = doc.sections[0].footer.paragraphs[0]
+    footer.text = "Library events — fictional dataset"
+    footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    if footer.runs:
+        footer.runs[0].font.size = Pt(8.5)
+        footer.runs[0].font.color.rgb = RGBColor(0x59, 0x59, 0x59)
+
+    doc.save("result.docx")
+
+
+if __name__ == "__main__":
+    main()

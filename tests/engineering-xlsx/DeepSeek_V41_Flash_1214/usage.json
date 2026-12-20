@@ -1,0 +1,22 @@
+{
+  "seconds": 28.336,
+  "usage": {
+    "completion_tokens": 3167,
+    "prompt_tokens": 309,
+    "total_tokens": 3476,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": 0,
+      "audio_tokens": 0,
+      "reasoning_tokens": 2621,
+      "rejected_prediction_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": 0,
+      "cached_tokens": 0
+    }
+  },
+  "finish": "stop",
+  "cost": "0.0143674",
+  "model": "DeepSeek_V41_Flash_1214",
+  "effort": "provider default"
+}

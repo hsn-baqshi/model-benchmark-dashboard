@@ -3,7 +3,7 @@
 import subprocess
 import time
 
-from docbench import jobs, write
+from docbench import configured_models, jobs, write
 
 
 def sandbox(image, command, content):
@@ -94,7 +94,7 @@ def render(job):
 if __name__ == "__main__":
     from concurrent.futures import ThreadPoolExecutor
 
-    tasks = list(jobs())
+    tasks = list(jobs(configured_models()))
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(build, tasks))
         list(pool.map(render, tasks))

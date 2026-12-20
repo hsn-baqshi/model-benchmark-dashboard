@@ -116,7 +116,10 @@ and record the numbers in `meta.json` or through the dashboard editor.
 
 Two charts sit above the leaderboard, with centered titles, and respect the model filter:
 
-- **Score by model** — bar chart, x = model, y = score (0–100%).
+- **Score and time by model** — grouped bar chart with two bars per model: the
+  solid bar is score (0–100%, left axis) and the lighter outlined bar is average
+  time per task (right axis, scaled to the slowest model). Values are printed
+  above each bar and the legend sits at the top-left of the plot.
 - **Score vs time / task** — scatter plot, x = average time per task, y = score.
   The best models sit upper-left: high score, low time.
 
@@ -141,7 +144,7 @@ Everything runs from `file://` with no network access.
 
 ## Document generation suite
 
-Select **Documents** to compare just the 12 document tests. Select PDF, Word or
+Select **Documents** to compare just the 12 document tests. Select PDF, Word,
 Excel to isolate a format. Search also narrows the leaderboard and charts.
 Open **Checks and usage** for each score breakdown. The result button opens the
 original file, or the build log if the script failed.
@@ -207,9 +210,11 @@ The commands reuse recorded builds and recreate missing render caches. The
 scorer publishes the dashboard once all runs are present. To generate new
 responses, use a separate clean checkout without the 12 document test folders
 and run `python runner/docbench.py` before the build step. This makes billable
-requests using the JSON-compatible OpenCode configuration under
-`~/.config/opencode/opencode.jsonc`, provider `litellm-remote` and its file-based
-API key. Existing usage records are skipped. Each run retains the exact prompt,
+requests using the OpenCode configuration under `~/.config/opencode`
+(`opencode.json`, or `opencode.jsonc` with provider `litellm-remote`), taking
+the API key from the provider options or `~/.local/share/opencode/auth.json`.
+Set `BENCH_MODEL=<model-id>[,<model-id>]` to generate, build and score only
+the selected models. Existing usage records are skipped. Each run retains the exact prompt,
 generator source as plain text, usage, build status, score and available outputs.
 Do not execute model-generated scripts on the host.
 
@@ -269,3 +274,23 @@ These results describe one run per model and task. Generation time includes
 provider latency under concurrent load. A manual cancellation can affect both
 the score and timing substantially. The dashboard's rounded percentages and
 token abbreviations are computed from the individual records.
+
+## DeepSeek 1214 — 20 December 2026
+
+`DeepSeek_V41_Flash_1214` was run on the 12 document tasks at the provider
+default effort. The earlier "DeepSeek 1217 High" entry was the same model
+(High reasoning effort, owner-scored 9/10 on the multi-dimensional
+visualization test, 15 min, 11.6M tokens); it is published under DeepSeek 1214
+now. The runner accepts a `BENCH_MODEL` filter (comma-separated model ids) so
+one model can be generated, built and scored without touching the other
+columns.
+
+| Model | Points | Score | Build (min) | Seconds/task | Tokens/task | Errors | Cost (USD) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| DeepSeek 1214 | 129/130 | 99.23% | 24.97 | 115.3 | 897,665 | 0 | 0.2971 |
+
+All 12 document runs scored 10/10 and built cleanly (120/120, 9.97 min,
+49.9 s/task, 5,804 tokens/task, $0.2971). The visualization run adds 9/10 and
+15 min; its 11.6M tokens dominate the average and it has no recorded cost.
+Its folder is `tests/multi-dimensional-visualization/DeepSeek_V41_Flash_1214/`.
+DeepSeek 1214 has no runs on the cold-load or responsive-layout tests.

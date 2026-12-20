@@ -1,0 +1,195 @@
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
+from reportlab.lib import colors
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, Flowable
+from reportlab.platypus.flowables import HRFlowable
+
+NAVY = colors.HexColor("#17324D")
+TEAL = colors.HexColor("#2F6B6B")
+LIGHT = colors.HexColor("#F3F6F7")
+MID = colors.HexColor("#D9E2E6")
+GREY = colors.HexColor("#5B6770")
+ACCENT = colors.HexColor("#E8F1F1")
+RED = colors.HexColor("#B85450")
+
+DATA = [
+    ("North", 8750, 6390, 2360),
+    ("East", 7200, 7470, -270),
+    ("South", 9150, 6210, 2940),
+    ("West", 6840, 5080, 1760),
+]
+
+class ProfitBarChart(Flowable):
+    def __init__(self, data, width, height=182):
+        Flowable.__init__(self)
+        self.data = data
+        self.width = width
+        self.height = height
+
+    def wrap(self, available_width, available_height):
+        return self.width, self.height
+
+    def draw(self):
+        c = self.canv
+        w, h = self.width, self.height
+
+        c.setFont("Helvetica-Bold", 10)
+        c.setFillColor(NAVY)
+        c.drawString(0, h - 12, "Profit by branch (USD)")
+
+        left, right = 68, w - 64
+        top, bottom = h - 36, 18
+
+        values = [v for _, v in self.data]
+        lo = min(values + [0, -300])
+        hi = max(values + [0])
+        pad = max((hi - lo) * 0.10, 80)
+        lo -= pad
+        hi += pad
+        span = hi - lo
+
+        def x_for(value):
+            return left + (value - lo) / span * (right - left)
+
+        zero_x = x_for(0)
+        c.setStrokeColor(MID)
+        c.setLineWidth(0.8)
+        c.line(zero_x, bottom, zero_x, top)
+
+        n = len(self.data)
+        row_h = (top - bottom) / n
+        bar_h = min(13, row_h * 0.42)
+
+        for i, (label, value) in enumerate(self.data):
+            row_bottom = top - (i + 1) * row_h
+            y = row_bottom + (row_h - bar_h) / 2
+
+            c.setFillColor(NAVY)
+            c.setFont("Helvetica", 8.5)
+            c.drawRightString(left - 10, y + bar_h / 2 - 3, label)
+
+            x0 = zero_x
+            x1 = x_for(value)
+            if value >= 0:
+                bar_x = x0
+                bar_w = max(x1 - x0, 1)
+                c.setFillColor(TEAL)
+            else:
+                bar_x = x1
+                bar_w = max(x0 - x1, 1)
+                c.setFillColor(RED)
+
+            c.rect(bar_x, y, bar_w, bar_h, fill=1, stroke=0)
+
+            c.setFillColor(NAVY)
+            c.setFont("Helvetica", 8.5)
+            if value >= 0:
+                c.drawString(x1 + 5, y + bar_h / 2 - 3, f"{value:,}")
+            else:
+                c.drawRightString(x1 - 5, y + bar_h / 2 - 3, f"{value:,}")
+
+
+def main():
+    out = "result.pdf"
+    doc = SimpleDocTemplate(
+        out,
+        pagesize=A4,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=16 * mm,
+        bottomMargin=15 * mm,
+        title="Branch profit",
+        author="Finance brief",
+    )
+
+    avail = A4[0] - 36 * mm
+    col_widths = [avail * 0.28, avail * 0.24, avail * 0.24, avail * 0.24]
+
+    title_style = ParagraphStyle(
+        "Title",
+        fontName="Helvetica-Bold",
+        fontSize=22,
+        leading=26,
+        textColor=NAVY,
+        spaceAfter=2,
+    )
+    subtitle_style = ParagraphStyle(
+        "Subtitle",
+        fontName="Helvetica",
+        fontSize=9.5,
+        leading=12,
+        textColor=GREY,
+    )
+    note_style = ParagraphStyle(
+        "Note",
+        fontName="Helvetica",
+        fontSize=9.5,
+        leading=13.5,
+        textColor=NAVY,
+    )
+
+    story = [
+        Paragraph("Branch profit", title_style),
+        Paragraph("Finance brief · All amounts in USD", subtitle_style),
+        Spacer(1, 4),
+        HRFlowable(width="100%", thickness=1, color=TEAL, spaceBefore=0, spaceAfter=8),
+    ]
+
+    rows = [["Branch", "Revenue", "Expenses", "Profit"]]
+    for branch, revenue, expenses, profit in DATA:
+        rows.append([branch, f"{revenue:,}", f"{expenses:,}", f"{profit:,}"])
+    rows.append(["Total", "—", "—", f"{sum(p for *_, p in DATA):,}"])
+
+    table = Table(rows, colWidths=col_widths, hAlign="LEFT")
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), NAVY),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, 0), 9.5),
+        ("ALIGN", (0, 0), (0, -1), "LEFT"),
+        ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("FONTNAME", (0, 1), (-1, -2), "Helvetica"),
+        ("FONTSIZE", (0, 1), (-1, -1), 9.5),
+        ("TOPPADDING", (0, 0), (-1, -1), 7),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -2), [colors.white, LIGHT]),
+        ("GRID", (0, 0), (-1, -1), 0.5, MID),
+        ("LINEBELOW", (0, 0), (-1, 0), 1, NAVY),
+        ("BACKGROUND", (0, -1), (-1, -1), ACCENT),
+        ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+        ("LINEABOVE", (0, -1), (-1, -1), 1, TEAL),
+    ]))
+
+    story.append(table)
+    story.append(Spacer(1, 12))
+
+    finding_text = (
+        "<b>Finding:</b> South has the highest profit at 2,940 USD, "
+        "exceeding runner-up North (2,360 USD) by 580 USD.<br/><br/>"
+        "<b>Limitation:</b> These four fictional branches cover one snapshot, "
+        "so the figures cannot establish causes or support broad generalization."
+    )
+    finding_box = Table([[Paragraph(finding_text, note_style)]], colWidths=[avail])
+    finding_box.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), LIGHT),
+        ("BOX", (0, 0), (-1, -1), 0.5, MID),
+        ("LINEBEFORE", (0, 0), (0, -1), 3, TEAL),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+        ("TOPPADDING", (0, 0), (-1, -1), 9),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+    ]))
+
+    story.append(finding_box)
+    story.append(Spacer(1, 12))
+    story.append(ProfitBarChart([(b, p) for b, _, _, p in DATA], width=avail))
+
+    doc.build(story)
+
+
+if __name__ == "__main__":
+    main()

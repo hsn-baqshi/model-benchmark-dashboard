@@ -1,6 +1,7 @@
 """One independent completion per document. Run from repository root."""
 
 import json
+import os
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -87,7 +88,8 @@ def write(path, obj):
     )
 
 
-def jobs():
+def jobs(only=None):
+    only = set(only or [])
     for ext in formats:
         for topic in cases:
             test = spec(topic, ext)
@@ -95,6 +97,8 @@ def jobs():
             folder.mkdir(exist_ok=True)
             write(folder / "test.json", test)
             for model in data["models"]:
+                if only and model["id"] not in only:
+                    continue
                 slug = model["model"] + ("-low" if model["id"] == "flash-low" else "")
                 dest = folder / slug
                 (dest / "task").mkdir(parents=True, exist_ok=True)
@@ -102,18 +106,40 @@ def jobs():
                 yield topic, ext, model, dest, test
 
 
+def configured_models():
+    requested = [x for x in os.environ.get("BENCH_MODEL", "").split(",") if x]
+    return requested or None
+
+
+def provider():
+    home = Path.home() / ".config/opencode"
+    path = home / "opencode.json"
+    if not path.exists():
+        path = home / "opencode.jsonc"
+    providers = json.loads(path.read_text())["provider"]
+    cfg = providers.get("litellm-remote") or providers["litellm"]
+    options = cfg["options"]
+    key = options.get("apiKey")
+    if key and key.startswith("file:"):
+        key = Path(key[6:-1]).read_text().strip()
+    if not key:
+        auth = Path.home() / ".local/share/opencode/auth.json"
+        if auth.exists():
+            creds = json.loads(auth.read_text())
+            key = (creds.get("litellm-remote") or creds.get("litellm") or {}).get("key")
+    if not key:
+        key = os.environ.get("LITELLM_API_KEY", "")
+    return options, key, cfg
+
+
 def generate(job):
     _topic, _ext, m, dest, test = job
     record = dest / "usage.json"
     if record.exists():
         return
-    cfg = json.loads((Path.home() / ".config/opencode/opencode.jsonc").read_text())[
-        "provider"
-    ]["litellm-remote"]
-    options = cfg["options"]
-    key = Path(options["apiKey"][6:-1]).read_text().strip()
+    options, key, cfg = provider()
     body = {
-        "model": cfg["models"][m["model"]].get("id", m["model"]),
+        "model": cfg.get("models", {}).get(m["model"], {}).get("id", m["model"]),
         "messages": [{"role": "user", "content": test["prompt"]}],
     }
     if m["id"] in ("flash-low", "flash-max"):
@@ -154,7 +180,7 @@ def generate(job):
 
 
 if __name__ == "__main__":
-    todo = list(jobs())
+    todo = list(jobs(configured_models()))
     with ThreadPoolExecutor(10) as pool:
         list(pool.map(generate, todo))
     if any(not (job[3] / "usage.json").exists() for job in todo):

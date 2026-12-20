@@ -2,7 +2,7 @@
    Edit in-app and Export, or edit this file directly. Schema: README.md. */
 window.BENCH_BASE = {
   "suite": "Local model benchmarks",
-  "updated": "2026-12-15",
+  "updated": "2026-12-20",
   "scoring": "Binary feature checks on browser results and generated documents. See README for the document rubric.",
   "models": [
     {
@@ -34,11 +34,11 @@ window.BENCH_BASE = {
       "model": "glm-5.3-max"
     },
     {
-      "id": "deepseek-1217-high",
-      "name": "DeepSeek 1217",
-      "effort": "High",
-      "color": "#3d7f9e",
-      "model": "deepseek-1217-high"
+      "id": "deepseek-1214",
+      "name": "DeepSeek 1214",
+      "effort": "",
+      "color": "#7a5ea8",
+      "model": "DeepSeek_V41_Flash_1214"
     }
   ],
   "tests": [
@@ -399,7 +399,7 @@ window.BENCH_BASE = {
           "notes": ""
         },
         {
-          "modelId": "deepseek-1217-high",
+          "modelId": "deepseek-1214",
           "result": "9/10",
           "sub": "owner score",
           "score": 9,
@@ -410,8 +410,8 @@ window.BENCH_BASE = {
           "tokens": 11600000,
           "errors": 0,
           "cost": null,
-          "screenshot": "tests/multi-dimensional-visualization/deepseek-1217-high/result.png",
-          "link": "tests/multi-dimensional-visualization/deepseek-1217-high/result.html",
+          "screenshot": "tests/multi-dimensional-visualization/DeepSeek_V41_Flash_1214/result.png",
+          "link": "tests/multi-dimensional-visualization/DeepSeek_V41_Flash_1214/result.html",
           "details": [
             {
               "label": "Loads with zero JS exceptions",
@@ -1325,6 +1325,84 @@ window.BENCH_BASE = {
             }
           ],
           "notes": ""
+        },
+        {
+          "modelId": "deepseek-1214",
+          "result": "10/10",
+          "sub": "checks passed",
+          "score": 10,
+          "max": 10,
+          "time": 1.2423,
+          "timeUnit": "min",
+          "timeLabel": "build",
+          "tokens": 8790,
+          "errors": 0,
+          "cost": 0.037962,
+          "screenshot": "tests/finance-pdf/DeepSeek_V41_Flash_1214/result.png",
+          "link": "tests/finance-pdf/DeepSeek_V41_Flash_1214/result.pdf",
+          "details": [
+            {
+              "label": "Opens and renders",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title and unit",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Column labels",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Ordered source data",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Four correct results",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Correct labeled aggregate",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Leader, runner-up and gap",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Interpretation caveat",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "One A4 page with text in bounds",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Colored header and four bars",
+              "pass": true,
+              "value": "PASS"
+            }
+          ],
+          "stats": [
+            {
+              "label": "Tokens in / out",
+              "value": "238 / 8552"
+            },
+            {
+              "label": "Deliverable bytes",
+              "value": "2875"
+            }
+          ],
+          "notes": ""
         }
       ]
     },
@@ -1648,6 +1726,84 @@ window.BENCH_BASE = {
             {
               "label": "Deliverable bytes",
               "value": "3086"
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "modelId": "deepseek-1214",
+          "result": "10/10",
+          "sub": "checks passed",
+          "score": 10,
+          "max": 10,
+          "time": 0.97177,
+          "timeUnit": "min",
+          "timeLabel": "build",
+          "tokens": 6682,
+          "errors": 0,
+          "cost": 0.028692800000000004,
+          "screenshot": "tests/general-pdf/DeepSeek_V41_Flash_1214/result.png",
+          "link": "tests/general-pdf/DeepSeek_V41_Flash_1214/result.pdf",
+          "details": [
+            {
+              "label": "Opens and renders",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title and unit",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Column labels",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Ordered source data",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Four correct results",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Correct labeled aggregate",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Leader, runner-up and gap",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Interpretation caveat",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "One A4 page with text in bounds",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Colored header and four bars",
+              "pass": true,
+              "value": "PASS"
+            }
+          ],
+          "stats": [
+            {
+              "label": "Tokens in / out",
+              "value": "236 / 6446"
+            },
+            {
+              "label": "Deliverable bytes",
+              "value": "2921"
             }
           ],
           "notes": ""
@@ -1977,6 +2133,84 @@ window.BENCH_BASE = {
             }
           ],
           "notes": ""
+        },
+        {
+          "modelId": "deepseek-1214",
+          "result": "10/10",
+          "sub": "checks passed",
+          "score": 10,
+          "max": 10,
+          "time": 1.59618,
+          "timeUnit": "min",
+          "timeLabel": "build",
+          "tokens": 11850,
+          "errors": 0,
+          "cost": 0.051417000000000004,
+          "screenshot": "tests/science-pdf/DeepSeek_V41_Flash_1214/result.png",
+          "link": "tests/science-pdf/DeepSeek_V41_Flash_1214/result.pdf",
+          "details": [
+            {
+              "label": "Opens and renders",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title and unit",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Column labels",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Ordered source data",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Four correct results",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Correct labeled aggregate",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Leader, runner-up and gap",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Interpretation caveat",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "One A4 page with text in bounds",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Colored header and four bars",
+              "pass": true,
+              "value": "PASS"
+            }
+          ],
+          "stats": [
+            {
+              "label": "Tokens in / out",
+              "value": "241 / 11609"
+            },
+            {
+              "label": "Deliverable bytes",
+              "value": "3436"
+            }
+          ],
+          "notes": ""
         }
       ]
     },
@@ -2300,6 +2534,84 @@ window.BENCH_BASE = {
             {
               "label": "Deliverable bytes",
               "value": "3174"
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "modelId": "deepseek-1214",
+          "result": "10/10",
+          "sub": "checks passed",
+          "score": 10,
+          "max": 10,
+          "time": 1.0902,
+          "timeUnit": "min",
+          "timeLabel": "build",
+          "tokens": 7595,
+          "errors": 0,
+          "cost": 0.032701,
+          "screenshot": "tests/engineering-pdf/DeepSeek_V41_Flash_1214/result.png",
+          "link": "tests/engineering-pdf/DeepSeek_V41_Flash_1214/result.pdf",
+          "details": [
+            {
+              "label": "Opens and renders",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title and unit",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Column labels",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Ordered source data",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Four correct results",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Correct labeled aggregate",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Leader, runner-up and gap",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Interpretation caveat",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "One A4 page with text in bounds",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Colored header and four bars",
+              "pass": true,
+              "value": "PASS"
+            }
+          ],
+          "stats": [
+            {
+              "label": "Tokens in / out",
+              "value": "239 / 7356"
+            },
+            {
+              "label": "Deliverable bytes",
+              "value": "3146"
             }
           ],
           "notes": ""
@@ -2629,6 +2941,84 @@ window.BENCH_BASE = {
             }
           ],
           "notes": ""
+        },
+        {
+          "modelId": "deepseek-1214",
+          "result": "10/10",
+          "sub": "checks passed",
+          "score": 10,
+          "max": 10,
+          "time": 0.70577,
+          "timeUnit": "min",
+          "timeLabel": "build",
+          "tokens": 4778,
+          "errors": 0,
+          "cost": 0.0203212,
+          "screenshot": "tests/finance-docx/DeepSeek_V41_Flash_1214/result.png",
+          "link": "tests/finance-docx/DeepSeek_V41_Flash_1214/result.docx",
+          "details": [
+            {
+              "label": "Opens and renders",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title and unit",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Column labels",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Ordered source data",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Four correct results",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Correct labeled aggregate",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Leader, runner-up and gap",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Interpretation caveat",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title, Heading 1 and footer",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Native six-row table with bold headers",
+              "pass": true,
+              "value": "PASS"
+            }
+          ],
+          "stats": [
+            {
+              "label": "Tokens in / out",
+              "value": "234 / 4544"
+            },
+            {
+              "label": "Deliverable bytes",
+              "value": "37795"
+            }
+          ],
+          "notes": ""
         }
       ]
     },
@@ -2955,6 +3345,84 @@ window.BENCH_BASE = {
             }
           ],
           "notes": "Stopped at user request while waiting for the API. No response, script or file. Elapsed time measured from connection start. Token usage and cost unavailable."
+        },
+        {
+          "modelId": "deepseek-1214",
+          "result": "10/10",
+          "sub": "checks passed",
+          "score": 10,
+          "max": 10,
+          "time": 1.0689,
+          "timeUnit": "min",
+          "timeLabel": "build",
+          "tokens": 7098,
+          "errors": 0,
+          "cost": 0.030535200000000002,
+          "screenshot": "tests/general-docx/DeepSeek_V41_Flash_1214/result.png",
+          "link": "tests/general-docx/DeepSeek_V41_Flash_1214/result.docx",
+          "details": [
+            {
+              "label": "Opens and renders",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title and unit",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Column labels",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Ordered source data",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Four correct results",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Correct labeled aggregate",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Leader, runner-up and gap",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Interpretation caveat",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title, Heading 1 and footer",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Native six-row table with bold headers",
+              "pass": true,
+              "value": "PASS"
+            }
+          ],
+          "stats": [
+            {
+              "label": "Tokens in / out",
+              "value": "232 / 6866"
+            },
+            {
+              "label": "Deliverable bytes",
+              "value": "37968"
+            }
+          ],
+          "notes": ""
         }
       ]
     },
@@ -3278,6 +3746,84 @@ window.BENCH_BASE = {
             {
               "label": "Deliverable bytes",
               "value": "38332"
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "modelId": "deepseek-1214",
+          "result": "10/10",
+          "sub": "checks passed",
+          "score": 10,
+          "max": 10,
+          "time": 0.40163,
+          "timeUnit": "min",
+          "timeLabel": "build",
+          "tokens": 2525,
+          "errors": 0,
+          "cost": 0.010399,
+          "screenshot": "tests/science-docx/DeepSeek_V41_Flash_1214/result.png",
+          "link": "tests/science-docx/DeepSeek_V41_Flash_1214/result.docx",
+          "details": [
+            {
+              "label": "Opens and renders",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title and unit",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Column labels",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Ordered source data",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Four correct results",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Correct labeled aggregate",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Leader, runner-up and gap",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Interpretation caveat",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title, Heading 1 and footer",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Native six-row table with bold headers",
+              "pass": true,
+              "value": "PASS"
+            }
+          ],
+          "stats": [
+            {
+              "label": "Tokens in / out",
+              "value": "237 / 2288"
+            },
+            {
+              "label": "Deliverable bytes",
+              "value": "37823"
             }
           ],
           "notes": ""
@@ -3607,6 +4153,84 @@ window.BENCH_BASE = {
             }
           ],
           "notes": ""
+        },
+        {
+          "modelId": "deepseek-1214",
+          "result": "10/10",
+          "sub": "checks passed",
+          "score": 10,
+          "max": 10,
+          "time": 0.3203,
+          "timeUnit": "min",
+          "timeLabel": "build",
+          "tokens": 2230,
+          "errors": 0,
+          "cost": 0.009107,
+          "screenshot": "tests/engineering-docx/DeepSeek_V41_Flash_1214/result.png",
+          "link": "tests/engineering-docx/DeepSeek_V41_Flash_1214/result.docx",
+          "details": [
+            {
+              "label": "Opens and renders",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title and unit",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Column labels",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Ordered source data",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Four correct results",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Correct labeled aggregate",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Leader, runner-up and gap",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Interpretation caveat",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title, Heading 1 and footer",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Native six-row table with bold headers",
+              "pass": true,
+              "value": "PASS"
+            }
+          ],
+          "stats": [
+            {
+              "label": "Tokens in / out",
+              "value": "235 / 1995"
+            },
+            {
+              "label": "Deliverable bytes",
+              "value": "37857"
+            }
+          ],
+          "notes": ""
         }
       ]
     },
@@ -3930,6 +4554,84 @@ window.BENCH_BASE = {
             {
               "label": "Deliverable bytes",
               "value": "7516"
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "modelId": "deepseek-1214",
+          "result": "10/10",
+          "sub": "checks passed",
+          "score": 10,
+          "max": 10,
+          "time": 0.86633,
+          "timeUnit": "min",
+          "timeLabel": "build",
+          "tokens": 6001,
+          "errors": 0,
+          "cost": 0.0254804,
+          "screenshot": "tests/finance-xlsx/DeepSeek_V41_Flash_1214/result.png",
+          "link": "tests/finance-xlsx/DeepSeek_V41_Flash_1214/result.xlsx",
+          "details": [
+            {
+              "label": "Opens and renders",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title and unit",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Column labels",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Ordered source data",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Four correct results with formulas",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Correct labeled aggregate",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Leader, runner-up and gap",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Interpretation caveat",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Analysis sheet, frozen bold header",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Native chart with correct series and labels",
+              "pass": true,
+              "value": "PASS"
+            }
+          ],
+          "stats": [
+            {
+              "label": "Tokens in / out",
+              "value": "308 / 5693"
+            },
+            {
+              "label": "Deliverable bytes",
+              "value": "7357"
             }
           ],
           "notes": ""
@@ -4259,6 +4961,84 @@ window.BENCH_BASE = {
             }
           ],
           "notes": ""
+        },
+        {
+          "modelId": "deepseek-1214",
+          "result": "10/10",
+          "sub": "checks passed",
+          "score": 10,
+          "max": 10,
+          "time": 0.354,
+          "timeUnit": "min",
+          "timeLabel": "build",
+          "tokens": 2135,
+          "errors": 0,
+          "cost": 0.008476000000000001,
+          "screenshot": "tests/general-xlsx/DeepSeek_V41_Flash_1214/result.png",
+          "link": "tests/general-xlsx/DeepSeek_V41_Flash_1214/result.xlsx",
+          "details": [
+            {
+              "label": "Opens and renders",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title and unit",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Column labels",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Ordered source data",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Four correct results with formulas",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Correct labeled aggregate",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Leader, runner-up and gap",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Interpretation caveat",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Analysis sheet, frozen bold header",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Native chart with correct series and labels",
+              "pass": true,
+              "value": "PASS"
+            }
+          ],
+          "stats": [
+            {
+              "label": "Tokens in / out",
+              "value": "306 / 1829"
+            },
+            {
+              "label": "Deliverable bytes",
+              "value": "7235"
+            }
+          ],
+          "notes": ""
         }
       ]
     },
@@ -4585,6 +5365,84 @@ window.BENCH_BASE = {
             }
           ],
           "notes": ""
+        },
+        {
+          "modelId": "deepseek-1214",
+          "result": "10/10",
+          "sub": "checks passed",
+          "score": 10,
+          "max": 10,
+          "time": 0.87997,
+          "timeUnit": "min",
+          "timeLabel": "build",
+          "tokens": 6487,
+          "errors": 0,
+          "cost": 0.0276098,
+          "screenshot": "tests/science-xlsx/DeepSeek_V41_Flash_1214/result.png",
+          "link": "tests/science-xlsx/DeepSeek_V41_Flash_1214/result.xlsx",
+          "details": [
+            {
+              "label": "Opens and renders",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title and unit",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Column labels",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Ordered source data",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Four correct results with formulas",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Correct labeled aggregate",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Leader, runner-up and gap",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Interpretation caveat",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Analysis sheet, frozen bold header",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Native chart with correct series and labels",
+              "pass": true,
+              "value": "PASS"
+            }
+          ],
+          "stats": [
+            {
+              "label": "Tokens in / out",
+              "value": "311 / 6176"
+            },
+            {
+              "label": "Deliverable bytes",
+              "value": "7469"
+            }
+          ],
+          "notes": ""
         }
       ]
     },
@@ -4908,6 +5766,84 @@ window.BENCH_BASE = {
             {
               "label": "Deliverable bytes",
               "value": "7555"
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "modelId": "deepseek-1214",
+          "result": "10/10",
+          "sub": "checks passed",
+          "score": 10,
+          "max": 10,
+          "time": 0.47648,
+          "timeUnit": "min",
+          "timeLabel": "build",
+          "tokens": 3476,
+          "errors": 0,
+          "cost": 0.0143674,
+          "screenshot": "tests/engineering-xlsx/DeepSeek_V41_Flash_1214/result.png",
+          "link": "tests/engineering-xlsx/DeepSeek_V41_Flash_1214/result.xlsx",
+          "details": [
+            {
+              "label": "Opens and renders",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Title and unit",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Column labels",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Ordered source data",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Four correct results with formulas",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Correct labeled aggregate",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Leader, runner-up and gap",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Interpretation caveat",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Analysis sheet, frozen bold header",
+              "pass": true,
+              "value": "PASS"
+            },
+            {
+              "label": "Native chart with correct series and labels",
+              "pass": true,
+              "value": "PASS"
+            }
+          ],
+          "stats": [
+            {
+              "label": "Tokens in / out",
+              "value": "309 / 3167"
+            },
+            {
+              "label": "Deliverable bytes",
+              "value": "7107"
             }
           ],
           "notes": ""

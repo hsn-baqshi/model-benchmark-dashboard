@@ -1,0 +1,78 @@
+{
+  "modelId": "deepseek-1214",
+  "result": "10/10",
+  "sub": "checks passed",
+  "score": 10,
+  "max": 10,
+  "time": 0.70577,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": 4778,
+  "errors": 0,
+  "cost": 0.0203212,
+  "screenshot": "tests/finance-docx/DeepSeek_V41_Flash_1214/result.png",
+  "link": "tests/finance-docx/DeepSeek_V41_Flash_1214/result.docx",
+  "details": [
+    {
+      "label": "Opens and renders",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Title and unit",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Column labels",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Ordered source data",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Four correct results",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Correct labeled aggregate",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Leader, runner-up and gap",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Interpretation caveat",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Title, Heading 1 and footer",
+      "pass": true,
+      "value": "PASS"
+    },
+    {
+      "label": "Native six-row table with bold headers",
+      "pass": true,
+      "value": "PASS"
+    }
+  ],
+  "stats": [
+    {
+      "label": "Tokens in / out",
+      "value": "234 / 4544"
+    },
+    {
+      "label": "Deliverable bytes",
+      "value": "37795"
+    }
+  ],
+  "notes": ""
+}

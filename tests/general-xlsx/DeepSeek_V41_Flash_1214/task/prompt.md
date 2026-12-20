@@ -1,0 +1,9 @@
+Return only one compact executable Python 3.13 script creating result.xlsx in the current directory. No network, external files or installation. Use a polished, readable layout.
+Create a general brief titled "Library events" using only this fictional dataset.
+Columns: Event Capacity Booked Available. Compute the last column as Capacity minus Booked. Show its unit (seats).
+Poetry 125 92
+Crafts 80 65
+History 140 83
+Drama 110 98
+Keep record order. Add a sixth table row labeled Total showing the total of the last column. Keep exact numeric values (up to four decimals as needed). In a concise finding identify the item with the highest result and its value, then give a specific comparison with the runner-up including the numeric gap. Explain one limitation of interpreting these data.
+Use openpyxl. Create a single sheet named Analysis. Put column labels in A1:D1 and records in rows 2:5. Use live simple arithmetic formulas in D2:D5 referencing B and C on each row, and a live SUM or AVERAGE formula in D6. Bold header, freeze top row, fit column widths, add a native chart of D2:D5 with category labels from A2:A5. Put title, units and written findings below row 6, clear of the chart.

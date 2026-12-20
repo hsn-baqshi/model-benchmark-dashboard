@@ -9,7 +9,7 @@ from pathlib import Path
 import docx
 import openpyxl
 import pymupdf
-from docbench import base, cases, data, jobs, write
+from docbench import base, cases, configured_models, data, jobs, write
 
 
 def clean(value):
@@ -258,8 +258,9 @@ def score(job):
 
 
 if __name__ == "__main__":
+    only = configured_models()
     tests = {}
-    for job in jobs():
+    for job in jobs(only):
         dest, test = job[-2:]
         entry = tests.setdefault(test["id"], dict(test, runs=[]))
         if (dest / "build.json").exists():
@@ -267,9 +268,19 @@ if __name__ == "__main__":
     if "--partial" in sys.argv or all(
         len(t["runs"]) == len(data["models"]) for t in tests.values()
     ):
-        data["tests"] = [t for t in data["tests"] if t["id"] not in tests] + list(
-            tests.values()
-        )
+        if only:
+            by_id = {t["id"]: t for t in data["tests"]}
+            for tid, t in tests.items():
+                if tid in by_id:
+                    by_id[tid]["runs"] = [
+                        r for r in by_id[tid]["runs"] if r["modelId"] not in only
+                    ] + t["runs"]
+                else:
+                    data["tests"].append(t)
+        else:
+            data["tests"] = [t for t in data["tests"] if t["id"] not in tests] + list(
+                tests.values()
+            )
         data.update(
             updated=date.today().isoformat(),
             scoring="Binary feature checks on browser results and generated documents. See README for the document rubric.",
