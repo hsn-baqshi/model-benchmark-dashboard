@@ -84,17 +84,47 @@
     border-bottom:1px solid var(--line2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   }
   .fb-label{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
-  .chips{display:flex;gap:7px;flex-wrap:wrap;flex:1;min-width:220px}
+  .workspace{display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px;align-items:start;margin-top:22px}
+  .content{min-width:0}
+  .content .charts{margin-top:0}
+  .filter-side{position:sticky;top:62px;align-self:start}
+  .filter-card{border:1px solid var(--line);background:var(--panel);padding:12px;box-shadow:var(--shadow-sm)}
+  .filter-head{display:flex;flex-direction:column;gap:5px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line2)}
+  .filter-head .filter-count{text-align:left;white-space:normal;font-size:9px;line-height:1.4}
+  .chips{display:flex;flex-direction:column;gap:5px;min-width:0}
   .chip{
     appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--muted);
-    padding:6px 12px;font-size:11.5px;cursor:pointer;
-    display:inline-flex;align-items:center;gap:7px;transition:.18s ease;white-space:nowrap;
+    padding:7px 9px;font-size:11px;cursor:pointer;width:100%;text-align:left;
+    display:flex;align-items:center;gap:7px;transition:.18s ease;white-space:normal;
   }
   .chip .swatch{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
-  .chip small{font-size:9px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase}
-  .chip:hover{border-color:var(--accent2);color:var(--ink);transform:translateY(-1px)}
+  .chip small{font-size:8.5px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;margin-left:auto;white-space:nowrap}
+  .chip:hover{border-color:var(--accent2);color:var(--ink)}
   .chip.on{border-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 10%,var(--panel));color:var(--ink);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent2) 12%,transparent) inset}
   .chip.on small{color:var(--accent2)}
+  @media (max-width:900px){
+    .workspace{grid-template-columns:1fr;gap:16px;margin-top:16px}
+    .filter-side{position:static}
+    .filter-head{flex-direction:row;align-items:center;justify-content:space-between}
+    .filter-head .filter-count{text-align:right}
+    .chips{flex-direction:row;flex-wrap:wrap}
+    .chip{width:auto;flex:0 1 auto}
+  }
+
+  @media (min-width:901px){
+    body{padding-left:228px}
+    .app{max-width:1480px}
+    .workspace{grid-template-columns:minmax(0,1fr);gap:0;margin-top:22px}
+    .filter-side{
+      position:fixed;left:0;top:0;bottom:0;width:228px;z-index:60;overflow-y:auto;
+      padding:26px 16px;background:color-mix(in srgb,var(--panel) 96%,transparent);
+      border-right:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+      box-shadow:var(--shadow-sm);
+    }
+    .filter-card{border:0;background:transparent;padding:0;box-shadow:none}
+    .filter-head{padding-bottom:12px;margin-bottom:12px}
+    .chip{padding:9px 10px;font-size:11.5px}
+  }
   .tb-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .btn{
     appearance:none;cursor:pointer;padding:7px 11px;font-size:11px;letter-spacing:.02em;
@@ -120,6 +150,9 @@
   .charts{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-top:22px}
   .chart-card{border:1px solid var(--line);background:var(--panel);padding:16px 16px 10px;overflow:hidden}
   .chart-head{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin-bottom:10px;text-align:center}
+  .chart-sort{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+  .chart-sort select{height:25px;padding:0 7px;font-size:10px;letter-spacing:.01em;text-transform:none;background:var(--panel2);color:var(--muted);border:1px solid var(--line);cursor:pointer;outline:none}
+  .chart-sort select:hover,.chart-sort select:focus{border-color:var(--accent);color:var(--ink)}
   .chart-head h3{margin:0;font-family:var(--serif);font-weight:400;font-size:19px;letter-spacing:-.01em;color:var(--ink)}
   .chart-head span{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
   .chart-body{position:relative}
@@ -144,12 +177,22 @@
   .board-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
   .board-title{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:9px}
   .board-title::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);flex:none}
+  .board-tools{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap}
   .board-note{font-size:10.5px;color:var(--faint)}
   .board-note b{color:var(--muted);font-weight:500}
+  .sort-ctl{display:flex;align-items:center;gap:6px;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+  .sort-ctl select{height:27px;padding:0 8px;font-size:10.5px;letter-spacing:.01em;text-transform:none;background:var(--panel);color:var(--muted);border:1px solid var(--line);cursor:pointer;outline:none}
+  .sort-ctl select:hover,.sort-ctl select:focus{border-color:var(--accent);color:var(--ink)}
   .table{width:100%;border-collapse:collapse;font-size:12.5px}
   .table th{text-align:left;font-size:8.5px;font-weight:600;letter-spacing:.17em;text-transform:uppercase;color:var(--dim);padding:9px 14px;border-bottom:1px solid var(--line2);background:var(--panel2);white-space:nowrap}
   .table th.num,.table td.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
   .table th[title]{cursor:help;text-decoration:underline dotted var(--line);text-underline-offset:3px}
+  .table th.sortable{cursor:pointer;user-select:none;text-decoration:none;transition:color .15s,background .15s}
+  .table th.sortable:hover{color:var(--ink);background:var(--panel-hover)}
+  .table th.sortable:focus-visible{outline:1px solid var(--accent);outline-offset:-2px;color:var(--ink)}
+  .table th.sortable .sort-arrow{display:inline-block;margin-left:4px;font-size:8px;color:var(--faint);vertical-align:1px}
+  .table th.sortable.active{color:var(--accent2)}
+  .table th.sortable.active .sort-arrow{color:var(--accent2)}
   .table td{padding:12px 14px;border-bottom:1px solid var(--line2);vertical-align:middle}
   .table tr:last-child td{border-bottom:0}
   .table tbody tr{transition:background .16s}
@@ -322,7 +365,7 @@
     .card:nth-child(2){border-right:0}
     .card:nth-child(1),.card:nth-child(2){border-bottom:1px solid var(--line2)}
     .method-grid{grid-template-columns:repeat(2,1fr)}
-    .table th:nth-child(5),.table td:nth-child(5){display:none}
+    .table th:nth-child(7),.table td:nth-child(7){display:none}
   }
   @media (max-width:900px){
     .sheet-body{grid-template-columns:1fr}
@@ -334,12 +377,10 @@
     .head-stats{gap:18px}
     .board-head{padding:13px 14px}
     .toolbar{gap:9px;padding:10px 0}
-    .fb-label{width:100%}
     .search{flex:1}
     .search input{width:100%}
     .tb-actions{width:100%}
     .tb-actions .btn{flex:1;justify-content:center}
-    .filter-count{width:100%;text-align:right}
     .test-head{padding:15px 14px}
     .cards{grid-template-columns:1fr}
     .card{border-right:0;border-bottom:1px solid var(--line2);padding:14px}
@@ -348,8 +389,8 @@
     .table th,.table td{padding-left:10px;padding-right:10px}
     .mcell{min-width:0}
     .table th:nth-child(3),.table td:nth-child(3){display:none}
-    .table th:nth-child(8),.table td:nth-child(8){display:none}
     .table th:nth-child(9),.table td:nth-child(9){display:none}
+    .table th:nth-child(10),.table td:nth-child(10){display:none}
     .form-grid{grid-template-columns:1fr}
     .form-row-3{grid-template-columns:1fr 1fr}
   }
@@ -416,8 +457,6 @@
   </header>
 
   <div class="toolbar" aria-label="Filters and data tools">
-    <span class="fb-label">Filter by model</span>
-    <div class="chips" id="chips"></div>
     <select class="btn" id="suite-filter" aria-label="Test group">
       <option value="">All tests</option>
       <option value="documents">Documents</option>
@@ -437,12 +476,34 @@
       <button class="btn warn" id="btn-reset" style="display:none">Reset</button>
     </div>
     <span class="local-badge" id="local-badge" style="display:none">local edits</span>
-    <span class="filter-count" id="filter-count"></span>
   </div>
+
+  <div class="workspace">
+    <aside class="filter-side" aria-label="Filter by model">
+      <div class="filter-card">
+        <div class="filter-head">
+          <span class="fb-label">Filter by model</span>
+          <span class="filter-count" id="filter-count"></span>
+        </div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </aside>
+    <main class="content">
 
   <section class="charts" aria-label="Overview charts">
     <div class="chart-card">
-      <div class="chart-head"><h3>Score and time by model</h3><span>score % (left axis) · time / task (right axis)</span></div>
+      <div class="chart-head"><h3>Score and time by model</h3><span>score % (left axis) · time / task (right axis)</span>
+        <label class="chart-sort">Sort
+          <select id="chart-sort" aria-label="Sort bar chart">
+            <option value="score-desc">Score · high to low</option>
+            <option value="score-asc">Score · low to high</option>
+            <option value="time-asc">Time / task · least first</option>
+            <option value="time-desc">Time / task · most first</option>
+            <option value="combined-desc">Combined · high to low</option>
+            <option value="model-asc">Model · A to Z</option>
+          </select>
+        </label>
+      </div>
       <div class="chart-body" id="chart-bars"></div>
     </div>
     <div class="chart-card">
@@ -454,20 +515,31 @@
   <section class="board" aria-label="Leaderboard">
     <div class="board-head">
       <div class="board-title">Leaderboard · all tests</div>
-      <div class="board-note">Ranked by <b>weighted score</b>, then <b>build time</b></div>
+      <div class="board-tools">
+        <label class="sort-ctl">Sort
+          <select id="board-sort" aria-label="Sort leaderboard">
+            <option value="score">Highest score</option>
+            <option value="time">Least time / task</option>
+            <option value="combined">Highest combined score</option>
+            <option value="custom" hidden disabled>Custom column sort</option>
+          </select>
+        </label>
+        <div class="board-note" id="board-note">Ranked by <b>weighted score</b>, then <b>build time</b></div>
+      </div>
     </div>
     <table class="table">
       <thead>
         <tr>
           <th>#</th>
-          <th>Model</th>
-          <th>Runs</th>
-          <th class="num" title="Points earned divided by available points for matching tests">Score</th>
-          <th class="num">Build</th>
-          <th class="num" title="Average recorded time per run, converted to seconds">Time / task</th>
-          <th class="num" title="Total tokens consumed divided by the number of runs that recorded tokens">Tokens / task</th>
-          <th class="num">Errors</th>
-          <th class="num">Cost</th>
+          <th class="sortable" data-sort="model" tabindex="0">Model<span class="sort-arrow"></span></th>
+          <th class="sortable" data-sort="runs" tabindex="0">Runs<span class="sort-arrow"></span></th>
+          <th class="num sortable" data-sort="score" tabindex="0" title="Points earned divided by available points for matching tests">Score<span class="sort-arrow"></span></th>
+          <th class="num sortable" data-sort="combined" tabindex="0" title="Combined score = 0.5 × score + 0.5 × 10 × (time / task ÷ overall max time / task)">Combined<span class="sort-arrow"></span></th>
+          <th class="num sortable" data-sort="base" tabindex="0">Build<span class="sort-arrow"></span></th>
+          <th class="num sortable" data-sort="avgSec" tabindex="0" title="Average recorded time per run, converted to seconds">Time / task<span class="sort-arrow"></span></th>
+          <th class="num sortable" data-sort="tokens" tabindex="0" title="Total tokens consumed divided by the number of runs that recorded tokens">Tokens / task<span class="sort-arrow"></span></th>
+          <th class="num sortable" data-sort="errors" tabindex="0">Errors<span class="sort-arrow"></span></th>
+          <th class="num sortable" data-sort="cost" tabindex="0">Cost<span class="sort-arrow"></span></th>
         </tr>
       </thead>
       <tbody id="board-body"></tbody>
@@ -496,6 +568,8 @@
     <span><b>Model Benchmarks</b> · local, offline evaluation board</span>
     <span id="foot-stamp"></span>
   </footer>
+    </main>
+  </div>
 </div>
 
 <div class="chart-tip" id="chart-tip" role="status" aria-live="polite"></div>
@@ -519,7 +593,7 @@
 const STORE_KEY = 'model-benchmark-data-v16';
 const BASE = window.BENCH_BASE;
 let DATA = loadData();
-const state = { models:new Set(DATA.models.map(m=>m.id)), q:'', group:'' };
+const state = { models:new Set(DATA.models.map(m=>m.id)), q:'', group:'', sortKey:'score', sortDir:'desc', chartSort:'score-desc' };
 
 function clone(x){ return JSON.parse(JSON.stringify(x)); }
 function loadData(){
@@ -605,13 +679,86 @@ function fmtAvgSeconds(sec){
   if(sec<3600) return (sec/60).toFixed(sec<600?1:0)+' m';
   return (sec/3600).toFixed(1)+' h';
 }
-function ranked(){
-  return filteredModels().map(modelAgg).sort((a,b)=>{
-    const pa=a.pct==null?-1:a.pct, pb=b.pct==null?-1:b.pct;
-    if(pb!==pa) return pb-pa;
-    if(a.base!==b.base) return a.base-b.base;
-    return a.cost-b.cost;
+const SORT_COLS={
+  model:{ label:'model name', dir:'asc', get:a=>(a.model.name+' '+(a.model.effort||'')).trim().toLowerCase() },
+  runs:{ label:'runs', dir:'desc', get:a=>a.runs },
+  score:{ label:'weighted score', dir:'desc', get:a=>a.pct },
+  combined:{ label:'combined score', dir:'desc', get:a=>a.combined },
+  base:{ label:'build time', dir:'asc', get:a=>a.runs?a.base:null },
+  avgSec:{ label:'time / task', dir:'asc', get:a=>a.avgSec },
+  tokens:{ label:'tokens / task', dir:'asc', get:a=>a.tokenRuns?a.tokens/a.tokenRuns:null },
+  errors:{ label:'errors', dir:'asc', get:a=>a.errors },
+  cost:{ label:'cost', dir:'asc', get:a=>a.missingCost?null:a.cost }
+};
+function ranked(key,dir){
+  const k=(key && SORT_COLS[key]) ? key : state.sortKey;
+  const col=SORT_COLS[k]||SORT_COLS.score;
+  const d=dir||(k===state.sortKey?state.sortDir:col.dir);
+  const rows=filteredModels().map(modelAgg);
+  rows.forEach(a=>{ a.avgSec=a.timeRuns?a.timeSec/a.timeRuns:null; });
+  const maxAvg=Math.max(0,...rows.filter(a=>a.avgSec!=null).map(a=>a.avgSec));
+  rows.forEach(a=>{
+    a.score10=(a.max>0)?(a.score/a.max*10):null;
+    a.combined=(a.score10!=null && a.avgSec!=null && maxAvg>0)
+      ? 0.5*a.score10 + 0.5*10*(a.avgSec/maxAvg)
+      : null;
   });
+  const mul=d==='asc'?1:-1;
+  return rows.sort((a,b)=>{
+    const va=col.get(a), vb=col.get(b);
+    const na=va==null||va==='', nb=vb==null||vb==='';
+    if(na&&nb) return fallbackCmp(a,b);
+    if(na) return 1;
+    if(nb) return -1;
+    let cmp;
+    if(typeof va==='string'||typeof vb==='string') cmp=String(va).localeCompare(String(vb));
+    else cmp=va-vb;
+    if(cmp!==0) return cmp*mul;
+    return fallbackCmp(a,b);
+  });
+}
+function fallbackCmp(a,b){
+  const pa=a.pct==null?-1:a.pct, pb=b.pct==null?-1:b.pct;
+  if(pb!==pa) return pb-pa;
+  if(a.base!==b.base) return a.base-b.base;
+  return a.cost-b.cost;
+}
+
+function sortPreset(){
+  if(state.sortKey==='score' && state.sortDir==='desc') return 'score';
+  if(state.sortKey==='avgSec' && state.sortDir==='asc') return 'time';
+  if(state.sortKey==='combined' && state.sortDir==='desc') return 'combined';
+  return 'custom';
+}
+function updateHeaderSort(){
+  document.querySelectorAll('.table th.sortable').forEach(th=>{
+    const on=th.dataset.sort===state.sortKey;
+    th.classList.toggle('active',on);
+    th.setAttribute('aria-sort',on?(state.sortDir==='asc'?'ascending':'descending'):'none');
+    const ar=th.querySelector('.sort-arrow');
+    if(ar) ar.textContent=on?(state.sortDir==='asc'?'\u25b2':'\u25bc'):'';
+  });
+}
+
+function renderCharts(){
+  const baseRows = ranked('score','desc').filter(a=>a.pct!=null);
+  const mode=state.chartSort||'score-desc';
+  const rows=baseRows.slice();
+  const num=(v)=>v==null?null:v;
+  const cmpNullLast=(va,vb,dir)=>{
+    if(va==null && vb==null) return 0;
+    if(va==null) return 1;
+    if(vb==null) return -1;
+    return (va-vb)*(dir==='asc'?1:-1);
+  };
+  if(mode==='score-asc') rows.sort((a,b)=>cmpNullLast(a.pct,b.pct,'asc'));
+  else if(mode==='score-desc') rows.sort((a,b)=>cmpNullLast(a.pct,b.pct,'desc'));
+  else if(mode==='time-asc') rows.sort((a,b)=>cmpNullLast(a.avgSec,b.avgSec,'asc'));
+  else if(mode==='time-desc') rows.sort((a,b)=>cmpNullLast(a.avgSec,b.avgSec,'desc'));
+  else if(mode==='combined-desc') rows.sort((a,b)=>cmpNullLast(a.combined,b.combined,'desc'));
+  else if(mode==='model-asc') rows.sort((a,b)=>((a.model.name+' '+(a.model.effort||'')).trim().toLowerCase()).localeCompare((b.model.name+' '+(b.model.effort||'')).trim().toLowerCase()));
+  renderBars(rows);
+  renderScatter(rows);
 }
 
 function renderHead(){
@@ -636,6 +783,7 @@ function renderChips(){
   const all=document.createElement('button');
   all.className='chip'+(state.models.size===DATA.models.length?' on':'');
   all.innerHTML=`<span class="swatch" style="color:#8fa9ba"></span>All models <small>${DATA.models.length}</small>`;
+  all.setAttribute('aria-pressed',state.models.size===DATA.models.length);
   all.onclick=()=>{ state.models=new Set(DATA.models.map(m=>m.id)); sync(); };
   wrap.appendChild(all);
   DATA.models.forEach(m=>{
@@ -654,10 +802,21 @@ function renderChips(){
 
 function renderBoard(){
   document.querySelector('.board-title').textContent='Leaderboard · '+(state.q?'search results':document.getElementById('suite-filter').selectedOptions[0].textContent);
-  const rows=ranked();
+  const col=SORT_COLS[state.sortKey]||SORT_COLS.score;
+  const preset=sortPreset();
+  const notes={
+    score:'Ranked by <b>weighted score</b>, then <b>build time</b>',
+    time:'Ranked by <b>least time / task</b>',
+    combined:'Ranked by <b>combined score</b>'
+  };
+  document.getElementById('board-note').innerHTML=notes[preset]||('Sorted by <b>'+col.label+'</b> · '+(state.sortDir==='asc'?'ascending':'descending'));
+  const sel=document.getElementById('board-sort');
+  if(sel) sel.value=preset;
+  updateHeaderSort();
+  const rows=ranked(state.sortKey,state.sortDir);
   const body=document.getElementById('board-body');
   if(!rows.length){
-    body.innerHTML=`<tr><td colspan="9" style="text-align:center;color:#5e7889;padding:24px">No models selected. Choose a model above.</td></tr>`;
+    body.innerHTML=`<tr><td colspan="10" style="text-align:center;color:#5e7889;padding:24px">No models selected. Choose a model in the sidebar.</td></tr>`;
     return;
   }
   body.innerHTML=rows.map((a,i)=>{
@@ -673,6 +832,7 @@ function renderBoard(){
         <span class="bar"><i class="${pct!=null&&pct<100?'warn':''}" style="width:${pct==null?0:pct}%"></i></span>
         <b>${pct==null?'—':pct+'<small>%</small>'}</b>
       </div></td>
+      <td class="num"><span class="cost" title="0.5 × score + 0.5 × 10 × (time/task ÷ overall max time/task)">${a.combined==null?'—':a.combined.toFixed(1)+'<small>/10</small>'}</span></td>
       <td class="num"><span class="time">${a.base?fmtDuration(a.base,'min'):'—'}</span></td>
       <td class="num"><span class="time">${a.timeRuns?fmtAvgSeconds(a.timeSec/a.timeRuns):'—'}</span></td>
       <td class="num"><span class="cost">${a.tokenRuns?fmtTokens(a.tokens/a.tokenRuns):'—'}</span></td>
@@ -836,12 +996,6 @@ function wireChart(el){
     node.addEventListener('mouseleave',()=>{ if(svg) svg.classList.remove('hovering'); node.classList.remove('active'); hideChartTip(); });
   });
   if(svg) svg.addEventListener('mouseleave',()=>{ svg.classList.remove('hovering'); hideChartTip(); });
-}
-
-function renderCharts(){
-  const rows = ranked().filter(a=>a.pct!=null);
-  renderBars(rows);
-  renderScatter(rows);
 }
 
 function niceTimeMax(sec){
@@ -1219,6 +1373,28 @@ document.getElementById('btn-reset').onclick=()=>{
   sync(); toast('Reset to file data');
 };
 document.getElementById('suite-filter').addEventListener('change',e=>{ state.group=e.target.value; sync(); });
+document.getElementById('board-sort').addEventListener('change',e=>{
+  const v=e.target.value;
+  if(v==='score'){ state.sortKey='score'; state.sortDir='desc'; }
+  else if(v==='time'){ state.sortKey='avgSec'; state.sortDir='asc'; }
+  else if(v==='combined'){ state.sortKey='combined'; state.sortDir='desc'; }
+  renderBoard();
+});
+document.querySelectorAll('.table th.sortable').forEach(th=>{
+  const activate=()=>{
+    const k=th.dataset.sort;
+    if(state.sortKey===k){
+      state.sortDir=state.sortDir==='asc'?'desc':'asc';
+    }else{
+      state.sortKey=k;
+      state.sortDir=(SORT_COLS[k]&&SORT_COLS[k].dir)||'desc';
+    }
+    renderBoard();
+  };
+  th.addEventListener('click',activate);
+  th.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); activate(); } });
+});
+document.getElementById('chart-sort').addEventListener('change',e=>{ state.chartSort=e.target.value; renderCharts(); });
 document.getElementById('search').addEventListener('input',e=>{ state.q=e.target.value; sync(); });
 document.getElementById('btn-theme').addEventListener('click',toggleTheme);
 
