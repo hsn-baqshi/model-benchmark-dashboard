@@ -534,7 +534,7 @@
           <th class="sortable" data-sort="model" tabindex="0">Model<span class="sort-arrow"></span></th>
           <th class="sortable" data-sort="runs" tabindex="0">Runs<span class="sort-arrow"></span></th>
           <th class="num sortable" data-sort="score" tabindex="0" title="Points earned divided by available points for matching tests">Score<span class="sort-arrow"></span></th>
-          <th class="num sortable" data-sort="combined" tabindex="0" title="Combined score = 0.8 × score + 0.2 × 10 × (overall max time / task ÷ time / task)">Combined<span class="sort-arrow"></span></th>
+          <th class="num sortable" data-sort="combined" tabindex="0" title="Combined score (0–1) = 0.8 × (score / 10) + 0.2 × (fastest time/task ÷ time/task)">Combined<span class="sort-arrow"></span></th>
           <th class="num sortable" data-sort="base" tabindex="0">Build<span class="sort-arrow"></span></th>
           <th class="num sortable" data-sort="avgSec" tabindex="0" title="Average recorded time per run, converted to seconds">Time / task<span class="sort-arrow"></span></th>
           <th class="num sortable" data-sort="tokens" tabindex="0" title="Total tokens consumed divided by the number of runs that recorded tokens">Tokens / task<span class="sort-arrow"></span></th>
@@ -697,10 +697,12 @@ function ranked(key,dir){
   const rows=filteredModels().map(modelAgg);
   rows.forEach(a=>{ a.avgSec=a.timeRuns?a.timeSec/a.timeRuns:null; });
   const maxAvg=Math.max(0,...rows.filter(a=>a.avgSec!=null).map(a=>a.avgSec));
+  const timed=rows.filter(a=>a.avgSec!=null && a.avgSec>0).map(a=>a.avgSec);
+  const minAvg=timed.length?Math.min(...timed):0;
   rows.forEach(a=>{
     a.score10=(a.max>0)?(a.score/a.max*10):null;
-    a.combined=(a.score10!=null && a.avgSec!=null && maxAvg>0)
-      ? 0.8*a.score10 + 0.2*10*(maxAvg/a.avgSec)
+    a.combined=(a.score10!=null && a.avgSec!=null && minAvg>0)
+      ? 0.8*(a.score10/10) + 0.2*Math.min(1,minAvg/a.avgSec)
       : null;
   });
   const mul=d==='asc'?1:-1;
@@ -832,7 +834,7 @@ function renderBoard(){
         <span class="bar"><i class="${pct!=null&&pct<100?'warn':''}" style="width:${pct==null?0:pct}%"></i></span>
         <b>${pct==null?'—':pct+'<small>%</small>'}</b>
       </div></td>
-      <td class="num"><span class="cost" title="0.8 × score + 0.2 × 10 × (overall max time/task ÷ time/task)">${a.combined==null?'—':a.combined.toFixed(1)+'<small>/10</small>'}</span></td>
+      <td class="num"><span class="cost" title="0.8 × (score/10) + 0.2 × (fastest time/task ÷ time/task)">${a.combined==null?'—':a.combined.toFixed(2)}</span></td>
       <td class="num"><span class="time">${a.base?fmtDuration(a.base,'min'):'—'}</span></td>
       <td class="num"><span class="time">${a.timeRuns?fmtAvgSeconds(a.timeSec/a.timeRuns):'—'}</span></td>
       <td class="num"><span class="cost">${a.tokenRuns?fmtTokens(a.tokens/a.tokenRuns):'—'}</span></td>
