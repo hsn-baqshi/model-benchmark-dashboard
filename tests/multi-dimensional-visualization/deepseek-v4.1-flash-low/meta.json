@@ -1,8 +1,8 @@
 {
   "modelId": "flash-low",
-  "result": "10/10",
-  "sub": "checks passed",
-  "score": 10,
+  "result": "8/10",
+  "sub": "owner score",
+  "score": 8,
   "max": 10,
   "time": 21.4,
   "timeUnit": "min",
@@ -82,5 +82,5 @@
       "value": "53 KB"
     }
   ],
-  "notes": ""
+  "notes": " Score lowered by 1 point after the DeepSeek 1214 Max (10) and Claude Opus 5.5 (9) builds were added."
 }

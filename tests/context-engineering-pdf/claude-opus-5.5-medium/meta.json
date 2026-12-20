@@ -1,0 +1,30 @@
+{
+  "modelId": "claude-opus-5.5-medium",
+  "result": "9.5/10",
+  "sub": "owner score",
+  "score": 9.5,
+  "max": 10,
+  "time": 20,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": null,
+  "errors": 0,
+  "cost": null,
+  "screenshot": "tests/context-engineering-pdf/claude-opus-5.5-medium/result.png",
+  "link": "tests/context-engineering-pdf/claude-opus-5.5-medium/result.pdf",
+  "stats": [
+    {
+      "label": "Pages",
+      "value": "24"
+    },
+    {
+      "label": "Build time",
+      "value": "20m"
+    },
+    {
+      "label": "File size",
+      "value": "1.40 MB"
+    }
+  ],
+  "notes": "Attached PDF added to the Context Engineering guide test. Owner-scored 9.5/10. Build time reported by owner as 20 minutes."
+}

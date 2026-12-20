@@ -227,7 +227,7 @@ The table below covers documents alone. Scores use all 12 tasks per model.
 | Model | Points | Score | Build (min) | Seconds/task | Tokens/task | Errors | Cost (USD) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | DeepSeek V4.1 Flash Max | 120/120 | 100% | 23.21 | 116.05 | 14,525 | 0 | 0.3181 |
-| DeepSeek V4.1 Flash Low | 110/120 | 91.67% | 6.46 | 32.32 | 4,066 | 1 | 0.0859 |
+| DeepSeek V4.1 Flash High | 110/120 | 91.67% | 6.46 | 32.32 | 4,066 | 1 | 0.0859 |
 | GLM-5.3 Max | 110/120 | 91.67% | 65.25 | 326.27 | 16,690 | 1 | Unknown |
 | DeepSeek V4.1 Flash No-think | 107/120 | 89.17% | 2.17 | 10.87 | 1,362 | 1 | Unknown |
 
@@ -287,10 +287,66 @@ columns.
 
 | Model | Points | Score | Build (min) | Seconds/task | Tokens/task | Errors | Cost (USD) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| DeepSeek 1214 | 129/130 | 99.23% | 24.97 | 115.3 | 897,665 | 0 | 0.2971 |
+| DeepSeek 1214 | 130/130 | 100.00% | 24.97 | 115.3 | 897,665 | 0 | 0.2971 |
 
 All 12 document runs scored 10/10 and built cleanly (120/120, 9.97 min,
 49.9 s/task, 5,804 tokens/task, $0.2971). The visualization run adds 9/10 and
 15 min; its 11.6M tokens dominate the average and it has no recorded cost.
 Its folder is `tests/multi-dimensional-visualization/DeepSeek_V41_Flash_1214/`.
 DeepSeek 1214 has no runs on the cold-load or responsive-layout tests.
+
+## Context Engineering guide (PDF) — 20 December 2026
+
+The `context-engineering-pdf` test publishes the two attached long-form PDF
+builds: the 18-page DeepSeek 1214 High guide and the 20-page DeepSeek V4.1 Flash
+High guide. DeepSeek 1214 scores 9/10 and DeepSeek V4.1 Flash High scores 9/10. Claude Opus 5.5 (Medium) adds its 24-page build (20 min) and scores 9.5/10.
+Folder: `tests/context-engineering-pdf/`.
+
+## Active tests (trimmed) — 20 December 2026
+
+The dashboard now keeps only two tests: **Multi-dimensional visualization** and
+**Context Engineering guide (PDF)**. The runtime, responsive-layout and 12
+document-generation tests were removed from the benchmark data and tests tree.
+
+## Additional dimensional builds — 20 December 2026
+
+Added Passing Through Dimensions builds for DeepSeek 1214 Max reasoning
+(64.5 min, 218,891 tokens, $12.26) and Claude Opus 5.5 Medium reasoning to
+the Multi-dimensional visualization test. Owner scores: DeepSeek 1214 Max 10/10 and Claude Opus 5.5 10/10 (tied head-to-head); all other dimensional results were lowered by 1 point.
+
+## PDF additions and Financial Excel test - 20 December 2026
+
+Added two more Context Engineering guide PDF builds: DeepSeek 1214 Max
+(18 pages, 27.7 min, 305,293 tokens, $15.67) and DeepSeek V4.1 Flash Low
+(19 pages, 31.1 min, 792,402 tokens, $8.41). Both are unscored pending owner
+review.
+
+Added a new **Financial Excel model** test with three 3-year monthly B2B SaaS
+workbooks: Northwind Cloud (DeepSeek V4.1 Flash High), Northstar Cloud
+(DeepSeek 1214 Low) and LumenOps (DeepSeek 1214 High). Added a DeepSeek 1214
+Low model entry. All three Excel runs are unscored pending owner review.
+
+## No-think PDF and Opus Excel additions - 20 December 2026
+
+Added a third Context Engineering guide PDF build for DeepSeek V4.1 Flash
+No-think (22 pages, 54.5 min, 422,782 tokens) and a Claude Opus 5.5 Medium
+workbook (7 sheets) to the Financial Excel model test. Both are unscored
+pending owner review.
+
+## Flash Max and 1214 Max Excel additions - 21 December 2026
+
+Added two more Financial Excel model runs: DeepSeek V4.1 Flash Max
+(B2B SaaS 3-Year Model, 7 sheets, 42.0 min, 294,897 tokens, $8.30) and
+DeepSeek 1214 Max (Cascade Metrics 3-Year Financial Model, 9 sheets,
+56.2 min, 414,282 tokens, $30.57). Both are unscored pending owner review.
+
+### Financial Excel owner scores - 21 December 2026
+
+DeepSeek 1214 Low 8.5/10, High 9/10, Max 10/10; DeepSeek V4.1 Flash High
+8.5/10, Max 9/10; Claude Opus 5.5 Medium 9.5/10.
+
+### Context Engineering PDF owner scores - 21 December 2026
+
+DeepSeek V4.1 Flash Low 9/10, Flash No-think 7/10, DeepSeek 1214 Max
+9/10 (joining existing Opus 5.5 Medium 9.5/10 and DeepSeek 1214 High /
+Flash High 9/10).

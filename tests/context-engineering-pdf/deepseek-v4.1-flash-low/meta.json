@@ -1,0 +1,34 @@
+{
+  "modelId": "flash-low",
+  "result": "9/10",
+  "sub": "owner score",
+  "score": 9,
+  "max": 10,
+  "time": 31.13,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": 792402,
+  "errors": 0,
+  "cost": 8.4058,
+  "screenshot": "tests/context-engineering-pdf/deepseek-v4.1-flash-low/result.png",
+  "link": "tests/context-engineering-pdf/deepseek-v4.1-flash-low/result.pdf",
+  "stats": [
+    {
+      "label": "Pages",
+      "value": "19"
+    },
+    {
+      "label": "Full session",
+      "value": "31.1m"
+    },
+    {
+      "label": "Tokens in / out",
+      "value": "709,435 / 82,967"
+    },
+    {
+      "label": "File size",
+      "value": "1.63 MB"
+    }
+  ],
+  "notes": "Attached PDF added to the Context Engineering guide test for DeepSeek V4.1 Flash Low. Owner-scored 9/10."
+}

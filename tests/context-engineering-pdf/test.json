@@ -1,0 +1,13 @@
+{
+  "id": "context-engineering-pdf",
+  "title": "Context Engineering guide (PDF)",
+  "category": "Generative PDF",
+  "metric": "Owner review",
+  "prompt": "Create a comprehensive, visually stunning, publication-grade PDF technical guide titled \"Context Engineering & LLM Harnesses: Designing Reliable, Production-Ready AI Systems\" \u2014 12\u201318 pages covering context engineering, the LLM harness, evaluation/tracing, reference blueprints and a production checklist, with vector diagrams, tables, callouts, code blocks and a reference sheet.",
+  "tags": [
+    "Technical guide",
+    "PDF",
+    "Visual design",
+    "Pending review"
+  ]
+}

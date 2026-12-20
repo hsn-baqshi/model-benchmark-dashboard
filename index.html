@@ -375,6 +375,31 @@
   .test-num,.bar,.bar i,.mini-bar,.close,.stat,.checkrow .mk,.shot-wrap img,.shot-empty,
   .form-error,.toast,.preview .pv-open,.test-id p code,input,select,textarea,
   .card,.chart-body,.chart-tip{border-radius:0}
+
+  /* grouped test cards by model family and effort */
+  .model-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:0}
+  .model-group{border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);min-width:0;display:flex;flex-direction:column}
+  .group-head{display:flex;align-items:center;gap:9px;padding:11px 14px;background:var(--panel2);border-bottom:1px solid var(--line2)}
+  .group-head .av{width:23px;height:23px;display:grid;place-items:center;font-family:var(--mono);font-size:9px;font-weight:600;flex:none;border:1px solid var(--line)}
+  .group-head b{font-family:var(--serif);font-weight:500;font-size:14px;color:var(--ink);line-height:1.2}
+  .group-head .sub{font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-left:auto;white-space:nowrap}
+  .group-cols{display:grid;min-width:0;flex:1}
+  .effort-col{border-right:1px solid var(--line2);min-width:0;display:flex;flex-direction:column}
+  .effort-col:last-child{border-right:0}
+  .effort-col-head{padding:9px 8px 0;display:flex;justify-content:center}
+  .effort-col .card{border-right:0;border-bottom:0;padding:9px 10px 11px;flex:1;background:transparent}
+  .effort-col .card:hover{background:color-mix(in srgb,var(--accent2) 4%,transparent)}
+  .effort-col .card-foot{font-size:8.5px}
+  .effort-col .result-btn{padding:9px 9px}
+  .effort-col .result-btn .rb-main b{font-size:13px}
+  .effort-col .preview{margin-bottom:8px}
+  @media (max-width:1120px){ .model-groups{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))} }
+  @media (max-width:760px){
+    .model-groups{grid-template-columns:1fr}
+    .model-group{border-right:0}
+    .effort-col .card{border-right:1px solid var(--line2);border-bottom:0}
+    .effort-col:last-child .card{border-right:0}
+  }
 </style>
 </head>
 <body>
@@ -491,7 +516,7 @@
 
 <script src="benchmark-data.js"></script>
 <script>
-const STORE_KEY = 'model-benchmark-data-v2';
+const STORE_KEY = 'model-benchmark-data-v16';
 const BASE = window.BENCH_BASE;
 let DATA = loadData();
 const state = { models:new Set(DATA.models.map(m=>m.id)), q:'', group:'' };
@@ -518,6 +543,7 @@ function modelById(id){ return DATA.models.find(m=>m.id===id); }
 function initial(m){
   const base = (m.name||'?').replace(/[^A-Za-z0-9]/g,'');
   if(/^GLM/i.test(base)) return 'GL';
+  if(/^Claude/i.test(base)) return 'C';
   const eff = (m.effort||'').toLowerCase();
   return 'D'+(eff.includes('max')?'M':eff.includes('no')?'N':eff.includes('low')?'L':'X');
 }
@@ -656,68 +682,86 @@ function renderBoard(){
   }).join('');
 }
 
+function effortShort(e){
+  const s=(e||'').toLowerCase();
+  if(s==='high') return 'Hi';
+  if(s==='low') return 'Lo';
+  if(s==='max') return 'Max';
+  if(s==='no-think') return 'No-think';
+  if(s==='medium') return 'Med';
+  return e||'Default';
+}
 function renderTests(){
   const wrap=document.getElementById('tests');
   const tests=filteredTests();
   if(!tests.length){
-    wrap.innerHTML=`<div class="empty-state"><b>No tests match this search</b>Try another term, or create a new test.<br/><button class="btn primary" data-newtest>＋ New test</button></div>`;
+    wrap.innerHTML=`<div class="empty-state"><b>No tests match this search</b>Try another term, or create a new test.<br/><button class="btn primary" data-newtest>+ New test</button></div>`;
     document.getElementById('suite-count').textContent=`0 / ${DATA.tests.length} tests`;
     return;
   }
   const models=filteredModels();
+  const groups=[];
+  models.forEach(m=>{
+    let g=groups.find(x=>x.name===m.name);
+    if(!g){ g={name:m.name,color:m.color,models:[]}; groups.push(g); }
+    g.models.push(m);
+  });
   wrap.innerHTML=tests.map((t,ti)=>{
-    const cards=models.length?models.map(m=>{
-      const run=t.runs.find(r=>r.modelId===m.id);
-      if(!run){
-        return `<article class="card">
-          <div class="card-top">
-            <div class="card-model">
-              <span class="av" style="color:${esc(m.color)};background:${esc(m.color)}14;border-color:${esc(m.color)}33">${initial(m)}</span>
-              <span class="nm"><b>${esc(m.name)}</b><span>${esc(m.effort||'')}</span></span>
+    const groupsHtml=groups.length?groups.map(g=>{
+      const cols=g.models.map(m=>{
+        const run=t.runs.find(r=>r.modelId===m.id);
+        let body;
+        if(!run){
+          body=`<article class="card">
+            <div class="preview empty">no preview</div>
+            <button class="result-btn empty" data-addrun="${esc(t.id)}:${esc(m.id)}">
+              <span class="rb-main"><b>+ Add result</b><span>not run yet</span></span><span class="arrow">→</span>
+            </button>
+            <div class="card-foot"><span class="k">-</span><span class="k">-</span><span class="k">-</span></div>
+          </article>`;
+        }else{
+          const scored = runMax(run)>0;
+          const ok = scored ? runScore(run)>=runMax(run) : true;
+          const pct = scored ? Math.round(runScore(run)/runMax(run)*100) : 0;
+          const timeTxt = run.time==null ? '-' : fmtDuration(run.time,run.timeUnit);
+          body=`<article class="card">
+            ${run.screenshot
+              ? `<a class="preview" href="${esc(run.link||'#')}" target="_blank" rel="noopener" aria-label="Open live result preview">
+                   <img src="${esc(run.screenshot)}" alt="Preview of ${esc(m.name)} result" loading="lazy"/>
+                   <span class="pv-open">open ↗</span>
+                 </a>`
+              : `<div class="preview empty">${run.errors?'No file generated':'no preview'}</div>`}
+            <a class="result-btn ${ok?'':'fail'}" href="${esc(run.link||'#')}" target="_blank" rel="noopener" aria-label="Open live result for ${esc(m.name)} ${esc(m.effort||'')} on ${esc(t.title)}">
+              <span class="rb-main"><b>${esc(run.result)}</b><span>${esc(run.sub||t.metric)}</span></span>
+              <span class="arrow">↗</span>
+            </a>
+            <div class="card-foot">
+              <span class="k">⏱ <b>${timeTxt}</b> ${esc(run.timeLabel||'')}</span>
+              <span class="k tokb" style="opacity:${run.tokens!=null?1:.5}">◇ <b>${run.tokens!=null?fmtTokens(run.tokens):'-'}</b> tok</span>
+              <span class="k errb" style="opacity:${errCount(run)?1:.55}">⚠ <b>${errCount(run)}</b> err</span>
+              <button class="edit-link" data-editrun="${esc(t.id)}:${esc(m.id)}" title="Edit result">✎ edit</button>
             </div>
-            <span class="effort" style="color:${esc(m.color)};background:${esc(m.color)}12;border:1px solid ${esc(m.color)}2e">${esc(m.effort||'')}</span>
-          </div>
-          <div class="preview empty">no preview</div>
-          <button class="result-btn empty" data-addrun="${esc(t.id)}:${esc(m.id)}">
-            <span class="rb-main"><b>＋ Add result</b><span>not run yet</span></span><span class="arrow">→</span>
-          </button>
-          <div class="card-foot"><span class="k">—</span><span class="k">—</span><span class="k">—</span></div>
-        </article>`;
-      }
-      const ok = runMax(run)>0 ? runScore(run)>=runMax(run) : true;
-      const pct = runMax(run)>0 ? Math.round(runScore(run)/runMax(run)*100) : 100;
-      const timeTxt = run.time==null ? '—' : fmtDuration(run.time,run.timeUnit);
-      return `<article class="card">
-        <div class="card-top">
-          <div class="card-model">
-            <span class="av" style="color:${esc(m.color)};background:${esc(m.color)}14;border-color:${esc(m.color)}33">${initial(m)}</span>
-            <span class="nm"><b>${esc(m.name)}</b><span>${esc(m.effort||'')}</span></span>
-          </div>
-          <span class="effort" style="color:${esc(m.color)};background:${esc(m.color)}12;border:1px solid ${esc(m.color)}2e">${esc(m.effort||'')}</span>
+            <div class="mini-bar"><i style="width:${pct}%"></i></div>
+            ${t.category==='Document generation' ? `<details style="padding:10px 14px;font-size:12px;line-height:1.6;overflow-wrap:anywhere">
+              <summary style="cursor:pointer">Checks and usage</summary>
+              ${(run.details||[]).map(d=>`<div>${d.pass?'✓':'✕'} ${esc(d.label)}</div>`).join('')}
+              <div>${esc(run.tokens??'-')} tokens · ${run.cost==null?'Cost unavailable':'$'+Number(run.cost).toFixed(5)}</div>
+              <div>${esc(run.notes||'')}</div></details>`:''}
+          </article>`;
+        }
+        return `<div class="effort-col">
+          <div class="effort-col-head"><span class="effort" title="${esc(m.effort||'Default')}" style="color:${esc(m.color)};background:${esc(m.color)}12;border:1px solid ${esc(m.color)}2e">${esc(effortShort(m.effort))}</span></div>
+          ${body}
+        </div>`;
+      }).join('');
+      return `<section class="model-group">
+        <div class="group-head">
+          <span class="av" style="color:${esc(g.color)};background:${esc(g.color)}14;border-color:${esc(g.color)}33">${initial(g.models[0])}</span>
+          <b>${esc(g.name)}</b>
+          <span class="sub">${g.models.length} effort${g.models.length===1?'':'s'}</span>
         </div>
-        ${run.screenshot
-          ? `<a class="preview" href="${esc(run.link||'#')}" target="_blank" rel="noopener" aria-label="Open live result preview">
-               <img src="${esc(run.screenshot)}" alt="Preview of ${esc(m.name)} result" loading="lazy"/>
-               <span class="pv-open">open ↗</span>
-             </a>`
-          : `<div class="preview empty">${run.errors?'No file generated':'no preview'}</div>`}
-        <a class="result-btn ${ok?'':'fail'}" href="${esc(run.link||'#')}" target="_blank" rel="noopener" aria-label="Open live result for ${esc(m.name)} ${esc(m.effort||'')} on ${esc(t.title)}">
-          <span class="rb-main"><b>${esc(run.result)}</b><span>${esc(run.sub||t.metric)}</span></span>
-          <span class="arrow">↗</span>
-        </a>
-        <div class="card-foot">
-          <span class="k">⏱ <b>${timeTxt}</b> ${esc(run.timeLabel||'')}</span>
-          <span class="k tokb" style="opacity:${run.tokens!=null?1:.5}">◇ <b>${run.tokens!=null?fmtTokens(run.tokens):'—'}</b> tok</span>
-          <span class="k errb" style="opacity:${errCount(run)?1:.55}">⚠ <b>${errCount(run)}</b> err</span>
-          <button class="edit-link" data-editrun="${esc(t.id)}:${esc(m.id)}" title="Edit result">✎ edit</button>
-        </div>
-        <div class="mini-bar"><i style="width:${pct}%"></i></div>
-        ${t.category==='Document generation' ? `<details style="padding:10px 14px;font-size:12px;line-height:1.6;overflow-wrap:anywhere">
-          <summary style="cursor:pointer">Checks and usage</summary>
-          ${(run.details||[]).map(d=>`<div>${d.pass?'✓':'✕'} ${esc(d.label)}</div>`).join('')}
-          <div>${esc(run.tokens??'—')} tokens · ${run.cost==null?'Cost unavailable':'$'+Number(run.cost).toFixed(5)}</div>
-          <div>${esc(run.notes||'')}</div></details>`:''}
-      </article>`;
+        <div class="group-cols" style="grid-template-columns:repeat(${g.models.length},minmax(0,1fr))">${cols}</div>
+      </section>`;
     }).join(''):`<div class="card"><div class="empty-state" style="border:0;padding:20px">No models selected.</div></div>`;
     return `<section class="test" id="test-${esc(t.id)}">
       <div class="test-head">
@@ -733,17 +777,16 @@ function renderTests(){
           <span class="pill">${t.runs.length}/${DATA.models.length} runs</span>
         </div>
         <div class="test-tools">
-          <button class="icon-btn" data-addrun="${esc(t.id)}:" title="Add a run" aria-label="Add a run to ${esc(t.title)}">＋</button>
+          <button class="icon-btn" data-addrun="${esc(t.id)}:" title="Add a run" aria-label="Add a run to ${esc(t.title)}">+</button>
           <button class="icon-btn" data-edittest="${esc(t.id)}" title="Edit test" aria-label="Edit test ${esc(t.title)}">✎</button>
           <button class="icon-btn del" data-deltest="${esc(t.id)}" title="Delete test" aria-label="Delete test ${esc(t.title)}">✕</button>
         </div>
       </div>
-      <div class="cards">${cards}</div>
+      <div class="model-groups">${groupsHtml}</div>
     </section>`;
   }).join('');
   document.getElementById('suite-count').textContent = `${tests.length} / ${DATA.tests.length} tests · ${DATA.models.length} models`;
 }
-
 function renderMethod(){
   document.getElementById('method-grid').innerHTML=`
     <div><b>Score</b>The leaderboard sums points earned over points available for the selected tests. Document tasks use ten binary checks each.</div>

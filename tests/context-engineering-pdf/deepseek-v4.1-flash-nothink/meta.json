@@ -1,0 +1,34 @@
+{
+  "modelId": "flash-nothink",
+  "result": "7/10",
+  "sub": "owner score",
+  "score": 7,
+  "max": 10,
+  "time": 54.46,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": 422782,
+  "errors": 0,
+  "cost": 0,
+  "screenshot": "tests/context-engineering-pdf/deepseek-v4.1-flash-nothink/result.png",
+  "link": "tests/context-engineering-pdf/deepseek-v4.1-flash-nothink/result.pdf",
+  "stats": [
+    {
+      "label": "Pages",
+      "value": "22"
+    },
+    {
+      "label": "Full session",
+      "value": "54.5m"
+    },
+    {
+      "label": "Tokens in / out",
+      "value": "282,377 / 140,405"
+    },
+    {
+      "label": "File size",
+      "value": "2.74 MB"
+    }
+  ],
+  "notes": "Attached PDF (third build) added to the Context Engineering guide test for DeepSeek V4.1 Flash No-think. Owner-scored 7/10."
+}

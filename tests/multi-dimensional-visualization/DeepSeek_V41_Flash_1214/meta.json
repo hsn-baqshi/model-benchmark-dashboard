@@ -1,8 +1,8 @@
 {
   "modelId": "deepseek-1214",
-  "result": "9/10",
+  "result": "10/10",
   "sub": "owner score",
-  "score": 9,
+  "score": 10,
   "max": 10,
   "time": 15,
   "timeUnit": "min",
@@ -79,8 +79,8 @@
     },
     {
       "label": "Deliverable size",
-      "value": "108 KB"
+      "value": "141 KB"
     }
   ],
-  "notes": "Owner-scored 9/10. All ten contract checks were re-run in Chrome at 1440x1000 and 390x844 and pass: zero JS exceptions, zero external requests, 12 SVG scenes (8 with full shape content), live r/R readouts, working play/pause, scrubbing, 0.25x-2x speeds, loop and first/maximum/final jumps. One point was withheld on qualitative review: the 4D and 5D cross-sections are sampled with five slices and a 3x3 (W x V) grid, sparser than the seven-slice / 5x5 treatment of the strongest builds. Recorded generation: 15 min, 11.6M tokens at 311 tok/s."
+  "notes": "Owner-scored 10/10 after the Passing Through Dimensions build was added as the published result. All ten contract checks pass: zero JS exceptions, zero external requests, live r = √(R² − d²) slicing, gold intersections, synchronized 2×2 cross-sections, playback controls and a simple/mathematical explanation toggle. Highest-scoring entry in the multi-dimensional visualization test."
 }

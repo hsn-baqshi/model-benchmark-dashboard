@@ -1,0 +1,30 @@
+{
+  "modelId": "claude-opus-5.5-medium",
+  "result": "9.5/10",
+  "sub": "owner score",
+  "score": 9.5,
+  "max": 10,
+  "time": 13.77,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": null,
+  "errors": 0,
+  "cost": null,
+  "screenshot": "tests/financial-excel/claude-opus-5.5-medium/result.png",
+  "link": "tests/financial-excel/claude-opus-5.5-medium/result.xlsx",
+  "stats": [
+    {
+      "label": "Sheets",
+      "value": "7"
+    },
+    {
+      "label": "Session",
+      "value": "13.8m"
+    },
+    {
+      "label": "File size",
+      "value": "74.8 KB"
+    }
+  ],
+  "notes": "Financial Excel model (Opus 5.5 Medium) added to the Financial Excel test. Owner-scored 9.5/10. Token and cost usage unavailable for the Claude run."
+}

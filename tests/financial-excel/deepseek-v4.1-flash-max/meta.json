@@ -1,0 +1,34 @@
+{
+  "modelId": "flash-max",
+  "result": "9/10",
+  "sub": "owner score",
+  "score": 9,
+  "max": 10,
+  "time": 41.98,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": 294897,
+  "errors": 0,
+  "cost": 8.2962,
+  "screenshot": "tests/financial-excel/deepseek-v4.1-flash-max/result.png",
+  "link": "tests/financial-excel/deepseek-v4.1-flash-max/result.xlsx",
+  "stats": [
+    {
+      "label": "Sheets",
+      "value": "7"
+    },
+    {
+      "label": "Full session",
+      "value": "42.0m"
+    },
+    {
+      "label": "Tokens in / out",
+      "value": "221,740 / 73,157"
+    },
+    {
+      "label": "File size",
+      "value": "137.6 KB"
+    }
+  ],
+  "notes": "Financial Excel model (B2B SaaS 3-Year Model) added to the Financial Excel test for DeepSeek V4.1 Flash Max. Owner-scored 9/10."
+}

@@ -1,0 +1,31 @@
+{
+  "modelId": "deepseek-1214-max",
+  "result": "10/10",
+  "sub": "owner score",
+  "score": 10,
+  "max": 10,
+  "time": 64.45,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": 218891,
+  "errors": 0,
+  "cost": 12.2574,
+  "screenshot": "tests/multi-dimensional-visualization/DeepSeek_V41_Flash_1214-max/result.png",
+  "link": "tests/multi-dimensional-visualization/DeepSeek_V41_Flash_1214-max/result.html",
+  "details": [],
+  "stats": [
+    {
+      "label": "Full session",
+      "value": "64.5m"
+    },
+    {
+      "label": "Tokens in / out",
+      "value": "182k / 36k"
+    },
+    {
+      "label": "Deliverable size",
+      "value": "145 KB"
+    }
+  ],
+  "notes": "Passing Through Dimensions build added for DeepSeek 1214 Max reasoning. Owner-scored 10/10. Recorded session: 64.5 min, 218,891 tokens, $12.26."
+}

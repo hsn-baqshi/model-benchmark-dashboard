@@ -1,0 +1,13 @@
+{
+  "id": "financial-excel",
+  "title": "Financial Excel model",
+  "category": "Generative Excel",
+  "metric": "Owner review",
+  "prompt": "Build an audit-ready 3-year monthly Excel financial model for a B2B SaaS business with an executive dashboard and charts, assumptions, income statement, cash flow, balance sheet that balances every month, scenario toggle (Base/Upside/Downside), dynamic cross-sheet formulas, standard blue/black/green modeling color coding and automated model checks.",
+  "tags": [
+    "Financial modeling",
+    "Excel",
+    "3-year model",
+    "Owner review"
+  ]
+}

@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passing Through Dimensions</title>
+<style>
+:root{
+  --bg:#050a18; --line:rgba(140,190,255,.14); --line2:rgba(140,190,255,.24);
+  --text:#e8eefb; --muted:#93a5c8; --dim:#62759c;
+  --teal:#43e5d6; --teal2:#1fb6c4; --gold:#ffc65a; --orange:#ff9433;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--text);font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{
+  background:
+    radial-gradient(1100px 650px at 12% -8%, #13295c 0%, transparent 60%),
+    radial-gradient(900px 600px at 100% 6%, #0c2b4c 0%, transparent 55%),
+    radial-gradient(800px 700px at 50% 110%, #0d1d45 0%, transparent 60%),
+    var(--bg);
+  min-height:100vh;
+}
+.wrap{max-width:1440px;margin:0 auto;padding:34px 22px 70px}
+.eyebrow{letter-spacing:.24em;font-size:11px;color:var(--teal);text-transform:uppercase;font-weight:600}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(36px,5.4vw,62px);margin:.22em 0 .18em;letter-spacing:-.01em;line-height:1.05;
+  background:linear-gradient(92deg,#eef7ff 0%,#9feaf2 48%,#ffd58a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{max-width:860px;color:var(--muted);font-size:17px;line-height:1.65;margin:0}
+.lede b{color:var(--text);font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+.step{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:linear-gradient(180deg,rgba(18,36,76,.55),rgba(10,20,46,.4));font-size:14px;line-height:1.55;color:var(--muted)}
+.step .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(67,229,214,.12);color:var(--teal);font-weight:700;font-size:12px;margin-right:8px;border:1px solid rgba(67,229,214,.35)}
+.step b{color:var(--text)}
+.tealt{color:var(--teal)} .goldt{color:var(--gold)}
+
+/* ---------- controls ---------- */
+.controls{position:sticky;top:10px;z-index:20;margin:26px 0 16px;padding:12px 16px 12px;border-radius:18px;border:1px solid var(--line2);
+  background:rgba(8,17,40,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 44px rgba(0,0,0,.42)}
+.crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.crow + .crow{margin-top:10px}
+.btn{appearance:none;border:1px solid var(--line2);background:rgba(25,45,90,.55);color:var(--text);font:500 13px/1 inherit;font-family:inherit;
+  padding:9px 12px;border-radius:11px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s,transform .1s;white-space:nowrap}
+.btn:hover{background:rgba(40,70,130,.7);border-color:rgba(160,210,255,.4)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:15px;height:15px;fill:currentColor}
+.btn.primary{background:linear-gradient(180deg,#2bd3c6,#139fae);color:#04202a;border-color:transparent;font-weight:700;min-width:96px;justify-content:center}
+.btn.primary:hover{background:linear-gradient(180deg,#46e6d9,#1bb2c0)}
+.btn.on{border-color:rgba(67,229,214,.6);color:var(--teal);background:rgba(67,229,214,.1)}
+.btn.icon{padding:9px 10px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:11px;overflow:hidden;background:rgba(15,30,64,.6)}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:500 12.5px/1 inherit;font-family:inherit;padding:9px 11px;cursor:pointer}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button.act{background:rgba(67,229,214,.14);color:var(--teal)}
+.seg button:hover:not(.act){color:var(--text)}
+.glabel{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-right:2px}
+.timeline{flex:1 1 260px;position:relative;min-width:200px;padding:6px 0 14px}
+.timeline input{width:100%;margin:0;-webkit-appearance:none;appearance:none;height:22px;background:transparent;cursor:pointer;position:relative;z-index:2}
+.timeline input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--teal) 0,var(--teal) var(--p,0%),rgba(140,190,255,.18) var(--p,0%))}
+.timeline input::-moz-range-track{height:6px;border-radius:3px;background:rgba(140,190,255,.18)}
+.timeline input::-moz-range-progress{height:6px;border-radius:3px;background:var(--teal)}
+.timeline input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#e9fffc;border:3px solid var(--teal);margin-top:-6px;box-shadow:0 0 12px rgba(67,229,214,.7)}
+.timeline input::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#e9fffc;border:3px solid var(--teal);box-shadow:0 0 12px rgba(67,229,214,.7)}
+.tmark{position:absolute;bottom:0;transform:translateX(-50%);font-size:9.5px;color:var(--dim);white-space:nowrap;pointer-events:none}
+.tmark::before{content:"";position:absolute;left:50%;bottom:13px;width:2px;height:9px;background:var(--gold);opacity:.75;border-radius:1px;transform:translateX(-50%)}
+.time{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted);min-width:92px;text-align:right}
+.readouts-g{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:rgba(12,25,55,.7);display:flex;flex-direction:column;gap:2px;min-width:92px}
+.chip .k{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.chip .v{font-variant-numeric:tabular-nums;font-size:15px;font-weight:600;color:var(--text)}
+.chip .v.gold{color:var(--gold)} .chip .v.teal{color:var(--teal)}
+.narr{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.phases{display:flex;gap:4px;flex-wrap:wrap}
+.ph{font-size:11px;padding:5px 9px;border-radius:20px;border:1px solid var(--line);color:var(--dim);transition:all .25s;white-space:nowrap}
+.ph.act{color:#1d1204;background:linear-gradient(180deg,#ffd77e,#ff9f3f);border-color:transparent;box-shadow:0 0 16px rgba(255,170,70,.55);font-weight:600}
+.ph.done{color:var(--muted);border-color:rgba(255,198,90,.25)}
+.narrtext{flex:1 1 360px;font-size:14px;line-height:1.5;color:#cfdaf0;min-height:42px;font-family:var(--serif);font-style:italic}
+
+/* ---------- panels ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{border:1px solid var(--line);border-radius:22px;padding:16px 18px 18px;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,rgba(17,34,72,.78),rgba(8,17,40,.78));box-shadow:0 20px 50px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04)}
+.panel::before{content:"";position:absolute;inset:-1px;border-radius:22px;pointer-events:none;
+  background:radial-gradient(600px 220px at 20% 0%,rgba(67,229,214,.07),transparent 70%)}
+.phead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.pnum{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:700;color:var(--teal);border:1px solid rgba(67,229,214,.4);background:rgba(67,229,214,.08);flex:none}
+.phead h2{font-family:var(--serif);font-weight:500;font-size:24px;margin:0;letter-spacing:.01em}
+.phead h2 .arr{color:var(--gold);padding:0 .12em}
+.ptag{margin:2px 0 0;color:var(--muted);font-size:13px}
+.pchip{margin-left:auto;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px;border-radius:20px;border:1px solid var(--line2);color:var(--muted);text-align:center;flex:none}
+.pchip.concept{border-color:rgba(255,198,90,.4);color:var(--gold)}
+.panel svg.stage{width:100%;height:auto;display:block;border-radius:15px;border:1px solid rgba(140,190,255,.09);
+  background:radial-gradient(120% 90% at 50% 35%,#10244f 0%,#081330 60%,#060d22 100%)}
+.prow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.prow .chip{flex:1 1 120px}
+.explain{margin-top:12px;font-size:14px;line-height:1.62;color:#c3cfe8}
+.explain p{margin:0}
+.explain b{color:var(--text)}
+.formula{font-family:var(--serif);font-size:16px;color:var(--text);background:rgba(8,18,42,.7);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0 0;line-height:1.7}
+.formula .live{color:var(--gold);font-variant-numeric:tabular-nums}
+.formula i{color:#bfefff}
+body:not(.math-mode) .m-math{display:none}
+body.math-mode .m-simple{display:none}
+
+/* ---------- svg text ---------- */
+svg text{font-family:Inter,"Segoe UI",system-ui,sans-serif}
+.sv-badge{font-size:10.5px;font-weight:700;letter-spacing:.15em;fill:#7fe9df}
+.sv-badge.gold{fill:#ffc65a}
+.sv-badge.concept{fill:#ffc65a}
+.sv-sub{font-size:10.5px;fill:#8ea2c6}
+.tiny{font-size:9.5px;fill:#8ea2c6}
+.tiny.teal{fill:#7fe9df} .tiny.gold{fill:#ffcf7a}
+.cap{font-size:10.5px;fill:#9fb2d4;font-style:italic}
+.axisline{stroke:rgba(150,210,255,.38);stroke-dasharray:3 4;stroke-width:1}
+.axishead{stroke:rgba(150,210,255,.6);fill:none;stroke-width:1.3}
+.axislabel{fill:#a7e3ff;font-size:12px;font-style:italic;font-family:var(--serif)!important}
+.objlabel{font-size:10.5px;fill:#bff7f1;font-weight:600}
+.plane{fill:rgba(30,70,150,.52);stroke:rgba(140,195,255,.5);stroke-width:1}
+.pgrid{stroke:rgba(150,200,255,.14);stroke-width:.8}
+.interdisk{fill:url(#goldDisk);stroke:#ffd885;stroke-width:1.6}
+.ghost{fill:none;stroke:rgba(255,200,110,.28);stroke-dasharray:4 5;stroke-width:1}
+.envelope{fill:none;stroke:rgba(255,200,100,.7);stroke-dasharray:5 5;stroke-width:1.3}
+.divider{stroke:url(#divGrad);stroke-width:1}
+
+/* ---------- info sections ---------- */
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:20px;padding:20px 22px;background:linear-gradient(180deg,rgba(17,34,72,.6),rgba(8,17,40,.6))}
+.card h3{font-family:var(--serif);font-weight:500;font-size:21px;margin:0 0 10px}
+.card p{margin:0 0 10px;color:#c3cfe8;font-size:14.5px;line-height:1.65}
+.card p:last-child{margin-bottom:0}
+.legend{display:grid;gap:9px;font-size:14px;color:#c3cfe8}
+.legend div{display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.sw{width:16px;height:16px;border-radius:50%;flex:none;margin-top:2px}
+.sw.t{background:radial-gradient(circle at 35% 30%,#e6fffc,#22b9c2 60%,#05324f)}
+.sw.g{background:radial-gradient(circle at 35% 30%,#fff6d8,#ffb347 55%,#8a3a08);box-shadow:0 0 10px rgba(255,170,70,.6)}
+.sw.p{border-radius:4px;background:rgba(30,70,150,.7);border:1px solid rgba(140,195,255,.5);transform:skewX(-20deg)}
+.sw.d{border-radius:50%;border:1.5px dashed rgba(255,200,100,.8);background:transparent}
+.ladder{display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:13.5px}
+.ladder div{display:flex;gap:8px;align-items:center;color:#c3cfe8}
+.ladder code{font-family:var(--serif);font-style:italic;font-size:15px;color:#bfefff}
+.ladder .ax{color:var(--gold);font-family:var(--serif);font-style:italic;font-size:15px}
+
+details.mathbox{margin-top:22px;border:1px solid var(--line2);border-radius:20px;background:linear-gradient(180deg,rgba(17,34,72,.62),rgba(8,17,40,.62));overflow:hidden}
+details.mathbox summary{cursor:pointer;list-style:none;padding:18px 22px;font-family:var(--serif);font-size:22px;display:flex;align-items:center;gap:12px}
+details.mathbox summary::-webkit-details-marker{display:none}
+details.mathbox summary .chev{margin-left:auto;transition:transform .25s;color:var(--teal);font-family:Inter,sans-serif;font-size:16px}
+details.mathbox[open] summary .chev{transform:rotate(90deg)}
+details.mathbox summary small{font-family:Inter,sans-serif;font-size:13px;color:var(--muted)}
+.mathbody{padding:0 22px 24px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.mstep h4{margin:0 0 6px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.mstep p{margin:0 0 8px;color:#c3cfe8;font-size:14.5px;line-height:1.65}
+.mstep .formula{margin-bottom:6px}
+.mfull{grid-column:1/-1}
+table.dims{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+table.dims th,table.dims td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.dims th{color:var(--dim);font-weight:600;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+table.dims td{color:#c3cfe8}
+table.dims td i{font-family:var(--serif);color:#bfefff;font-size:15px}
+.chartwrap svg{width:100%;height:auto;display:block;border-radius:14px;background:rgba(6,13,34,.7);border:1px solid var(--line)}
+.clegend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.clegend span{display:inline-flex;align-items:center;gap:6px}
+.clegend i{display:inline-block;width:18px;height:3px;border-radius:2px}
+footer{margin-top:34px;text-align:center;color:var(--dim);font-size:12.5px;line-height:1.6}
+kbd{font-family:inherit;font-size:11px;border:1px solid var(--line2);border-radius:5px;padding:1px 5px;color:var(--muted)}
+
+@media (max-width:1100px){
+  .grid{grid-template-columns:1fr}
+  .info{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .wrap{padding:22px 12px 50px}
+  .steps{grid-template-columns:1fr}
+  .controls{position:relative;top:0}
+  .readouts-g{margin-left:0;width:100%}
+  .readouts-g .chip{flex:1}
+  .mathbody{grid-template-columns:1fr}
+  .panel{padding:12px 10px 14px}
+  .pchip{display:none}
+  .sv-sub,.cap{display:none}
+  .sv-badge{font-size:13px}
+  .tiny{font-size:11.5px}
+  .objlabel{font-size:12.5px}
+  .narrtext{font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<!-- shared gradients & filters -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="tealSphere" cx="36%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#e9fffc" stop-opacity=".92"/>
+      <stop offset=".17" stop-color="#8af5ea" stop-opacity=".74"/>
+      <stop offset=".55" stop-color="#20b6c1" stop-opacity=".46"/>
+      <stop offset=".86" stop-color="#0b6a86" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#05324f" stop-opacity=".72"/>
+    </radialGradient>
+    <radialGradient id="tealHalo">
+      <stop offset="0" stop-color="#43e5d6" stop-opacity=".16"/>
+      <stop offset=".72" stop-color="#43e5d6" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#43e5d6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="tealCore">
+      <stop offset="0" stop-color="#f2fffd" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#7ff2e6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="goldSphere" cx="36%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#fff7dc"/>
+      <stop offset=".2" stop-color="#ffd874"/>
+      <stop offset=".58" stop-color="#ff9f38"/>
+      <stop offset=".88" stop-color="#b8540f"/>
+      <stop offset="1" stop-color="#5e2504"/>
+    </radialGradient>
+    <radialGradient id="goldHalo">
+      <stop offset="0" stop-color="#ffb347" stop-opacity=".5"/>
+      <stop offset=".6" stop-color="#ff9a3c" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="goldDisk">
+      <stop offset="0" stop-color="#fff3c6" stop-opacity=".97"/>
+      <stop offset=".55" stop-color="#ffc35a" stop-opacity=".8"/>
+      <stop offset=".9" stop-color="#ff9433" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#ff8a2a" stop-opacity=".9"/>
+    </radialGradient>
+    <radialGradient id="spec">
+      <stop offset="0" stop-color="#fff" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldLine" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#8a3a08"/>
+      <stop offset=".5" stop-color="#fff0b8"/>
+      <stop offset="1" stop-color="#8a3a08"/>
+    </linearGradient>
+    <linearGradient id="floorGrad" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#16326a" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#0b1a3c" stop-opacity=".2"/>
+    </linearGradient>
+    <linearGradient id="divGrad" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#8cbeff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#8cbeff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#8cbeff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">An interactive exhibit in higher-dimensional geometry</div>
+    <h1>Passing Through Dimensions</h1>
+    <p class="lede">You can't point to a fourth direction. But you <b>can</b> learn to reason about one — by watching what happens when an object passes <i>through</i> a world with fewer dimensions than itself. A world only ever contains a <b class="goldt">slice</b> of the object. Watch that slice, and the higher-dimensional object starts to reveal itself.</p>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><b>Start with Panel 1.</b> It's the only one you can see completely: a ball falls through a flat, two-dimensional world.</div>
+      <div class="step"><span class="n">2</span><b>Each next panel repeats the same story one dimension higher</b> — same timing, same sizes, same golden slice. If you understand Panel 1, you already understand the rest.</div>
+      <div class="step"><span class="n">3</span><b class="tealt">Teal</b> = the complete object (for 4D and up, only a conceptual drawing). <b class="goldt">Gold</b> = the slice a lower-dimensional observer actually perceives — calculated exactly.</div>
+    </div>
+  </header>
+
+  <!-- ================= CONTROLS ================= -->
+  <section class="controls" id="controls" aria-label="Animation controls">
+    <div class="crow">
+      <button class="btn primary" id="playBtn" aria-label="Pause">
+        <svg viewBox="0 0 16 16" id="playIcon"><rect x="3" y="2" width="3.6" height="12" rx="1"/><rect x="9.4" y="2" width="3.6" height="12" rx="1"/></svg>
+        <span id="playLabel">Pause</span>
+      </button>
+      <button class="btn icon" id="backBtn" title="Step back one frame (←)" aria-label="Step back"><svg viewBox="0 0 16 16"><path d="M10.5 2.5 4.5 8l6 5.5z"/></svg></button>
+      <button class="btn icon" id="fwdBtn" title="Step forward one frame (→)" aria-label="Step forward"><svg viewBox="0 0 16 16"><path d="M5.5 2.5 11.5 8l-6 5.5z"/></svg></button>
+      <button class="btn" id="restartBtn" title="Restart (Home)"><svg viewBox="0 0 16 16"><path d="M8 2.2a5.8 5.8 0 1 1-5.5 4h1.7A4.2 4.2 0 1 0 8 3.8V6L4.6 3 8 0z"/></svg>Restart</button>
+      <button class="btn on" id="loopBtn" aria-pressed="true"><svg viewBox="0 0 16 16"><path d="M4 5h6.5V3l3 3-3 3V7H4.8A1.8 1.8 0 0 0 3 8.8V9H1.4v-.4A3.6 3.6 0 0 1 4 5zm8 6H5.5v2l-3-3 3-3v2h5.7A1.8 1.8 0 0 0 13 7.2V7h1.6v.4A3.6 3.6 0 0 1 12 11z"/></svg>Loop</button>
+      <div class="timeline">
+        <input type="range" id="scrub" min="0" max="10000" step="1" value="0" aria-label="Timeline">
+        <span class="tmark" id="mk1">first contact</span>
+        <span class="tmark" id="mk2">maximum</span>
+        <span class="tmark" id="mk3">final contact</span>
+      </div>
+      <div class="time" id="timeRead">0.0 s / 14.0 s</div>
+    </div>
+    <div class="crow">
+      <span class="glabel">Speed</span>
+      <div class="seg" id="speedSeg">
+        <button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" class="act">1×</button><button data-speed="2">2×</button>
+      </div>
+      <span class="glabel" style="margin-left:6px">Jump to</span>
+      <div class="seg" id="jumpSeg">
+        <button data-jump="first">First contact</button><button data-jump="max">Maximum</button><button data-jump="last">Final contact</button>
+      </div>
+      <span class="glabel" style="margin-left:6px">Explain</span>
+      <div class="seg" id="modeSeg">
+        <button data-mode="simple" class="act">Simply</button><button data-mode="math">Mathematically</button>
+      </div>
+      <div class="readouts-g">
+        <div class="chip"><span class="k">Crossing position</span><span class="v teal" id="gPos">+1.30 R</span></div>
+        <div class="chip"><span class="k">Slice radius r</span><span class="v gold" id="gR">0.00 R</span></div>
+      </div>
+    </div>
+    <div class="narr">
+      <div class="phases" id="phases">
+        <span class="ph">Nothing</span><span class="ph">A point</span><span class="ph">Growing</span><span class="ph">Largest</span><span class="ph">Shrinking</span><span class="ph">A point</span><span class="ph">Nothing</span>
+      </div>
+      <div class="narrtext" id="narr"></div>
+    </div>
+  </section>
+
+  <!-- ================= PANELS ================= -->
+  <main class="grid">
+    <!-- 1 -->
+    <article class="panel">
+      <div class="phead">
+        <div class="pnum">1</div>
+        <div><h2>3D <span class="arr">→</span> 2D</h2><p class="ptag">A sphere passes through a flat world</p></div>
+        <div class="pchip">Fully visible to us</div>
+      </div>
+      <svg class="stage" id="svg1" viewBox="0 0 640 380" role="img" aria-label="A translucent sphere falls through a flat plane; on the right, the golden circle a two-dimensional observer perceives"><defs></defs></svg>
+      <div class="prow">
+        <div class="chip"><span class="k">Sphere height z</span><span class="v teal" id="p1d"></span></div>
+        <div class="chip"><span class="k">Circle radius r</span><span class="v gold" id="p1r"></span></div>
+        <div class="chip"><span class="k">Flatlanders see</span><span class="v" id="p1s"></span></div>
+      </div>
+      <div class="explain">
+        <p class="m-simple">A <b class="tealt">sphere</b> falls through <b>Flatland</b>, a perfectly thin 2D world. Flatlanders have no "up" — they perceive only the <b class="goldt">golden slice</b> where the sphere and their world overlap. To them, a dot appears out of nowhere, swells into a circle, shrinks, and vanishes. They never see "a sphere".</p>
+        <div class="m-math"><p>Sphere of radius <i>R</i> with its centre at height <i>z</i> above the plane. The centre, the slice's centre and a point on the slice's edge form a right triangle, so <i>r</i>² + <i>z</i>² = <i>R</i>².</p>
+          <div class="formula"><i>r</i> = √(<i>R</i>² − <i>z</i>²) &nbsp;⟹&nbsp; <span class="live" id="p1f"></span></div></div>
+      </div>
+    </article>
+
+    <!-- 2 -->
+    <article class="panel">
+      <div class="phead">
+        <div class="pnum">2</div>
+        <div><h2>4D <span class="arr">→</span> 3D</h2><p class="ptag">A hypersphere passes through our universe</p></div>
+        <div class="pchip concept">Conceptual projection<br>+ exact slice</div>
+      </div>
+      <svg class="stage" id="svg2" viewBox="0 0 640 380" role="img" aria-label="Conceptual drawing of a 4D hypersphere moving along the W axis through our 3D universe, drawn as a sheet; on the right, a golden ball appearing, growing, shrinking and vanishing in a room"><defs></defs></svg>
+      <div class="prow">
+        <div class="chip"><span class="k">Position along W</span><span class="v teal" id="p2d"></span></div>
+        <div class="chip"><span class="k">Ball radius r</span><span class="v gold" id="p2r"></span></div>
+        <div class="chip"><span class="k">We would see</span><span class="v" id="p2s"></span></div>
+      </div>
+      <div class="explain">
+        <p class="m-simple"><b>Exactly the same story, one step up.</b> A 4D <b class="tealt">hypersphere</b> slides along <b>W</b>, a fourth direction at right angles to left–right, forward–back and up–down. We draw our <i>entire</i> universe as a sheet, just like Flatland. We would see a <b class="goldt">ball</b> appear in mid-air, grow, shrink and vanish — without it ever moving in any direction we know.</p>
+        <div class="m-math"><p>Hypersphere: <i>x</i>² + <i>y</i>² + <i>z</i>² + <i>w</i>² = <i>R</i>². Our space is <i>w</i> = 0 relative to the object, at offset <i>w</i>. Fixing <i>w</i> leaves <i>x</i>² + <i>y</i>² + <i>z</i>² = <i>R</i>² − <i>w</i>²: an ordinary sphere. Same formula as Panel 1, with <i>z</i> renamed <i>w</i>.</p>
+          <div class="formula"><i>r</i> = √(<i>R</i>² − <i>w</i>²) &nbsp;⟹&nbsp; <span class="live" id="p2f"></span></div></div>
+      </div>
+    </article>
+
+    <!-- 3 -->
+    <article class="panel">
+      <div class="phead">
+        <div class="pnum">3</div>
+        <div><h2>5D <span class="arr">→</span> 4D</h2><p class="ptag">The slice is 4D — so we slice it again</p></div>
+        <div class="pchip concept">Conceptual projection<br>+ sampled slices</div>
+      </div>
+      <svg class="stage" id="svg3" viewBox="0 0 640 380" role="img" aria-label="Conceptual drawing of a 5D hypersphere crossing a 4D world; on the right, seven golden 3D spherical slices of the 4D cross-section, arranged along the W axis"><defs></defs></svg>
+      <div class="prow">
+        <div class="chip"><span class="k">Position along V</span><span class="v teal" id="p3d"></span></div>
+        <div class="chip"><span class="k">4D slice radius r</span><span class="v gold" id="p3r"></span></div>
+        <div class="chip"><span class="k">3D samples showing</span><span class="v" id="p3s"></span></div>
+      </div>
+      <div class="explain">
+        <p class="m-simple">A 5D ball crosses a 4D world along a fifth direction, <b>V</b>. Its slice is a <b>4D ball</b>, which no one can picture directly. So we cut <i>that</i> into ordinary 3D spheres — one for each value of <b>W</b> — and line them up, like slices of a loaf. <b>All seven are pieces of one single object.</b> Their sizes trace a round outline (dashed), the signature of something round in the hidden direction. Watch: the middle slice is exactly Panel 2's ball.</p>
+        <div class="m-math"><p>The 4D slice at <i>V</i> = <i>v</i> has radius <i>r</i> = √(<i>R</i>² − <i>v</i>²). Its 3D slice at <i>W</i> = <i>w</i> has radius ρ = √(<i>r</i>² − <i>w</i>²) = √(<i>R</i>² − <i>v</i>² − <i>w</i>²), drawn for <i>w</i> = 0, ±¼<i>R</i>, ±½<i>R</i>, ±¾<i>R</i>.</p>
+          <div class="formula"><span class="live" id="p3f"></span></div></div>
+      </div>
+    </article>
+
+    <!-- 4 -->
+    <article class="panel">
+      <div class="phead">
+        <div class="pnum">4</div>
+        <div><h2>6D <span class="arr">→</span> 5D</h2><p class="ptag">Two hidden directions → a grid of slices</p></div>
+        <div class="pchip concept">Conceptual projection<br>+ sampled slices</div>
+      </div>
+      <svg class="stage" id="svg4" viewBox="0 0 640 380" role="img" aria-label="Conceptual drawing of a 6D hypersphere crossing a 5D world; on the right, a 7 by 7 grid of golden 3D spherical slices indexed by W and V"><defs></defs></svg>
+      <div class="prow">
+        <div class="chip"><span class="k">Position along U</span><span class="v teal" id="p4d"></span></div>
+        <div class="chip"><span class="k">5D slice radius r</span><span class="v gold" id="p4r"></span></div>
+        <div class="chip"><span class="k">3D samples showing</span><span class="v" id="p4s"></span></div>
+      </div>
+      <div class="explain">
+        <p class="m-simple">A 6D ball crosses a 5D world along a sixth direction, <b>U</b>. Its slice is a 5D ball with <b>two</b> hidden directions beyond our three, W and V. So the line of spheres from Panel 3 becomes a <b>grid</b>: across = W, up = V. <b>The highlighted middle row is identical to Panel 3</b>, and every other row is a smaller copy of it. Together, the grid fills a golden disk — a round 5D object, sampled.</p>
+        <div class="m-math"><p>Sphere at grid cell (<i>w</i>, <i>v</i>): ρ = √(<i>R</i>² − <i>u</i>² − <i>w</i>² − <i>v</i>²). It exists only where <i>w</i>² + <i>v</i>² &lt; <i>r</i>², with <i>r</i> = √(<i>R</i>² − <i>u</i>²) — inside the dashed circle. The rule never changes: subtract the square of every hidden coordinate.</p>
+          <div class="formula"><span class="live" id="p4f"></span></div></div>
+      </div>
+    </article>
+  </main>
+
+  <!-- ================= INFO CARDS ================= -->
+  <section class="info">
+    <div class="card">
+      <h3>Why do they appear from nowhere?</h3>
+      <p>Imagine the ball in Panel 1 hovering one millimetre above Flatland. It is closer to the Flatlanders than their own neighbours — yet completely invisible, because "above" is not a direction their world contains.</p>
+      <p>A 4D object one millimetre away along <b>W</b> would be equally invisible to us. When it moves along W, it doesn't travel left, right, up or down. It arrives <i>through</i> our space. All we can ever witness is its slice changing size — so it seems to grow from a point and shrink back into nothing.</p>
+    </div>
+    <div class="card">
+      <h3>The ladder of dimensions</h3>
+      <p>Notice the pattern: the direction an object travels along becomes one more direction of the next world.</p>
+      <div class="ladder">
+        <div>Panel 1: world <code>(x, y)</code> · travels along <span class="ax">z</span></div>
+        <div>Panel 2: world <code>(x, y, z)</code> · travels along <span class="ax">W</span></div>
+        <div>Panel 3: world <code>(x, y, z, W)</code> · travels along <span class="ax">V</span></div>
+        <div>Panel 4: world <code>(x, y, z, W, V)</code> · travels along <span class="ax">U</span></div>
+      </div>
+      <p style="margin-top:10px">That's why all four golden slices always share the same radius: they come from the same rule.</p>
+    </div>
+    <div class="card">
+      <h3>What is real, what is drawn</h3>
+      <div class="legend">
+        <div><span class="sw t"></span><span><b>Teal</b>: the complete object. In Panel 1 it's a true picture. In Panels 2–4 it is a <b>conceptual projection</b> — a symbol, not what a 4D, 5D or 6D ball "looks like".</span></div>
+        <div><span class="sw p"></span><span><b>Sheet</b>: an entire world of any dimension, squashed into a sheet so the hidden direction can be drawn as "up".</span></div>
+        <div><span class="sw g"></span><span><b>Gold</b>: the slice the world actually contains — computed exactly from <i>r</i> = √(<i>R</i>² − <i>d</i>²).</span></div>
+        <div><span class="sw d"></span><span><b>Dashed outline</b>: a few <b>sampled</b> 3D slices stand in for a continuous object; the outline shows its true round extent.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MATHEMATICS ================= -->
+  <details class="mathbox" id="mathbox">
+    <summary>The mathematics, step by step <small>— only after you've watched the pictures</small><span class="chev">▶</span></summary>
+    <div class="mathbody">
+      <div class="mstep">
+        <h4>1 · Pythagoras makes every slice</h4>
+        <p>Cut a ball of radius <i>R</i> at distance <i>d</i> from its centre. The centre, the middle of the cut and any point on the cut's edge form a right triangle with hypotenuse <i>R</i>.</p>
+        <div class="formula"><i>r</i>² + <i>d</i>² = <i>R</i>² &nbsp;⟹&nbsp; <i>r</i> = √(<i>R</i>² − <i>d</i>²)</div>
+        <p>If |<i>d</i>| &gt; <i>R</i>, the square root has no real value: the world and the object simply don't meet.</p>
+      </div>
+      <div class="mstep" style="display:flex;justify-content:center;align-items:center">
+        <svg viewBox="0 0 260 220" style="width:100%;max-width:320px" aria-label="Right triangle inside a circle showing r, d and R">
+          <circle cx="130" cy="120" r="84" fill="url(#tealSphere)" stroke="rgba(150,255,245,.55)"/>
+          <line x1="26" y1="70" x2="234" y2="70" stroke="rgba(140,195,255,.5)" stroke-dasharray="4 4"/>
+          <line x1="57" y1="70" x2="203" y2="70" stroke="#ffc65a" stroke-width="3" filter="url(#glow)"/>
+          <polyline points="130,120 130,70 203,70 130,120" fill="none" stroke="#e8eefb" stroke-width="1.4"/>
+          <rect x="130" y="70" width="8" height="8" fill="none" stroke="#e8eefb" stroke-width="1"/>
+          <text x="118" y="100" fill="#bfefff" font-style="italic" font-size="15" font-family="Georgia,serif">d</text>
+          <text x="162" y="62" fill="#ffc65a" font-style="italic" font-size="15" font-family="Georgia,serif">r</text>
+          <text x="172" y="104" fill="#e8eefb" font-style="italic" font-size="15" font-family="Georgia,serif">R</text>
+          <text x="236" y="66" fill="#8ea2c6" font-size="10" text-anchor="end">the world</text>
+          <circle cx="130" cy="120" r="2.5" fill="#e8eefb"/>
+        </svg>
+      </div>
+      <div class="mstep">
+        <h4>2 · A ball in any number of dimensions</h4>
+        <p>A ball is every point within distance <i>R</i> of a centre. Distance in <i>n</i> dimensions is still Pythagoras, just with more terms:</p>
+        <div class="formula"><i>x</i>₁² + <i>x</i>₂² + … + <i>x</i>ₙ² ≤ <i>R</i>²</div>
+        <p>Nothing in this formula cares how many coordinates there are. That is why we can reason about balls we cannot picture.</p>
+      </div>
+      <div class="mstep">
+        <h4>3 · One slice drops one dimension</h4>
+        <p>Fix the last coordinate at <i>x</i>ₙ = <i>d</i> (where the world sits). What remains is</p>
+        <div class="formula"><i>x</i>₁² + … + <i>x</i>ₙ₋₁² ≤ <i>R</i>² − <i>d</i>²</div>
+        <p>— a ball with one fewer dimension and radius √(<i>R</i>² − <i>d</i>²). This single fact drives all four panels.</p>
+      </div>
+      <div class="mstep mfull">
+        <table class="dims">
+          <tr><th>Panel</th><th>Object</th><th>Travels along</th><th>World</th><th>Slice it contains</th><th>Shown as</th></tr>
+          <tr><td>1</td><td>3D ball</td><td><i>z</i></td><td>2D</td><td>disk, radius <i>r</i></td><td>the disk itself</td></tr>
+          <tr><td>2</td><td>4D ball</td><td><i>W</i></td><td>3D</td><td>ball, radius <i>r</i></td><td>the ball itself</td></tr>
+          <tr><td>3</td><td>5D ball</td><td><i>V</i></td><td>4D</td><td>4D ball, radius <i>r</i></td><td>3D slices ρ = √(<i>r</i>² − <i>w</i>²)</td></tr>
+          <tr><td>4</td><td>6D ball</td><td><i>U</i></td><td>5D</td><td>5D ball, radius <i>r</i></td><td>3D slices ρ = √(<i>r</i>² − <i>w</i>² − <i>v</i>²)</td></tr>
+        </table>
+      </div>
+      <div class="mstep">
+        <h4>4 · Why the outlines are circles</h4>
+        <p>In Panel 3, each sampled sphere obeys ρ² + <i>w</i>² = <i>r</i>². Plot ρ against <i>w</i> and you get a circle of radius <i>r</i> — the dashed curve. In Panel 4, ρ² + <i>w</i>² + <i>v</i>² = <i>r</i>², so spheres exist only inside the circle <i>w</i>² + <i>v</i>² &lt; <i>r</i>².</p>
+        <p>And because Panel 4's middle row has <i>v</i> = 0, its formula collapses to Panel 3's: ρ = √(<i>R</i>² − <i>d</i>² − <i>w</i>²). Likewise Panel 3's centre slice (<i>w</i> = 0) equals Panel 2's ball, which equals Panel 1's circle.</p>
+      </div>
+      <div class="mstep">
+        <h4>5 · Honest caveats</h4>
+        <p>The left side of Panels 2–4 is a <b>conceptual projection</b>: a world is drawn as a sheet and the hidden axis as "up". Real 4D–6D balls cannot be drawn in 3D space.</p>
+        <p>The gold slices are mathematically exact, but in Panels 3–4 they are <b>samples</b>: a 4D being would perceive its whole 4D slice at once, just as you see a whole disk at once while a Flatlander only sees its edge.</p>
+      </div>
+      <div class="mstep mfull">
+        <h4>6 · How much "stuff" crosses the world</h4>
+        <p>A slice's size grows like a power of its radius: area ∝ <i>r</i>², volume ∝ <i>r</i>³, 4D volume ∝ <i>r</i>⁴, 5D volume ∝ <i>r</i>⁵. In higher dimensions the slice stays tiny for longer and then swells abruptly near the middle. The marker follows the animation.</p>
+        <div class="chartwrap"><svg id="chart" viewBox="0 0 640 250" aria-label="Chart of slice radius and slice content over time"></svg></div>
+        <div class="clegend">
+          <span><i style="background:#ffc65a"></i>radius <i>r</i></span>
+          <span><i style="background:#7ff2e6"></i>Panel 1 area ∝ r²</span>
+          <span><i style="background:#43c9e5;opacity:.85"></i>Panel 2 volume ∝ r³</span>
+          <span><i style="background:#5a9cf0;opacity:.85"></i>Panel 3 4D volume ∝ r⁴</span>
+          <span><i style="background:#9a83f5;opacity:.85"></i>Panel 4 5D volume ∝ r⁵</span>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <footer>
+    Keyboard: <kbd>Space</kbd> play/pause · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>Home</kbd> restart · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> jump to contact / maximum / final contact<br>
+    All slice sizes computed live from <i>r</i> = √(<i>R</i>² − <i>d</i>²) and its extensions. Distances are in units of the object's radius <i>R</i>.
+  </footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+const NS = "http://www.w3.org/2000/svg";
+const DUR = 14;          // seconds per pass at 1x
+const P0 = 1.3;          // pass runs from +P0·R to −P0·R
+const tOf = p => (P0 - p) / (2 * P0);
+const KEY = { first: tOf(1), max: tOf(0), last: tOf(-1) };
+const S = { t: 0, playing: true, loop: true, speed: 1, ph: 0, dragging: false };
+const $ = s => document.querySelector(s);
+
+function el(tag, a, p) {
+  const e = document.createElementNS(NS, tag);
+  if (a) for (const k in a) e.setAttribute(k, a[k]);
+  if (p) p.appendChild(e);
+  return e;
+}
+function set(e, a) { for (const k in a) e.setAttribute(k, a[k]); }
+function txt(p, x, y, s, cls, extra) {
+  const t = el("text", Object.assign({ x, y, class: cls || "" }, extra || {}), p);
+  t.textContent = s; return t;
+}
+const sq = v => (v > 0 ? Math.sqrt(v) : 0);
+const fmt = v => (Math.abs(v) < 0.005 ? "0.00" : v.toFixed(2));
+const sgn = v => (v > 0.004 ? "+" : v < -0.004 ? "−" : "") + Math.abs(v).toFixed(2);
+const inContact = pos => Math.abs(pos) <= 1 + 1e-6;
+
+/* ---------- a translucent teal orb (true sphere or conceptual hypersphere) ---------- */
+function makeOrb(p, nRings, eqTilt) {
+  const g = el("g", null, p);
+  const halo = el("circle", { fill: "url(#tealHalo)" }, g);
+  const body = el("circle", { fill: "url(#tealSphere)", stroke: "rgba(150,255,245,.55)", "stroke-width": 1.1 }, g);
+  const eq = eqTilt ? el("ellipse", { fill: "none", stroke: "rgba(210,255,250,.25)", "stroke-width": 1 }, g) : null;
+  const mer = eqTilt ? el("ellipse", { fill: "none", stroke: "rgba(210,255,250,.14)", "stroke-width": 1 }, g) : null;
+  const rings = [];
+  for (let k = 0; k < nRings; k++)
+    rings.push(el("ellipse", { fill: "none", stroke: "rgba(205,255,250,.36)", "stroke-width": 1, "stroke-dasharray": k % 2 ? "3 4" : "none" }, g));
+  const core = nRings ? el("circle", { fill: "url(#tealCore)" }, g) : null;
+  const spec = el("ellipse", { fill: "url(#spec)" }, g);
+  return (x, y, R, ph) => {
+    set(halo, { cx: x, cy: y, r: R * 1.28 });
+    set(body, { cx: x, cy: y, r: R });
+    if (eq) { set(eq, { cx: x, cy: y, rx: R, ry: R * eqTilt }); set(mer, { cx: x, cy: y, rx: R * 0.38, ry: R }); }
+    rings.forEach((e, k) => {
+      const ang = (k * 180) / nRings + ph * 16 * (k % 2 ? -1 : 1);
+      const ry = R * Math.abs(Math.cos(ph * (0.55 + 0.2 * k) + k * 1.3));
+      set(e, { cx: x, cy: y, rx: R * 0.97, ry: Math.max(ry, 0.5), transform: `rotate(${ang.toFixed(2)} ${x} ${y})` });
+    });
+    if (core) set(core, { cx: x, cy: y, r: R * 0.5 });
+    set(spec, { cx: x - R * 0.36, cy: y - R * 0.42, rx: R * 0.32, ry: R * 0.19, transform: `rotate(-32 ${x - R * 0.36} ${y - R * 0.42})` });
+  };
+}
+
+/* ---------- a gold, shaded 3D sphere (a perceived slice) ---------- */
+function makeGold(p, withHalo) {
+  const g = el("g", null, p);
+  const halo = withHalo ? el("circle", { fill: "url(#goldHalo)" }, g) : null;
+  const body = el("circle", { fill: "url(#goldSphere)" }, g);
+  const spec = el("ellipse", { fill: "url(#spec)", opacity: 0.75 }, g);
+  return (x, y, r) => {
+    const vis = r > 0.05;
+    g.setAttribute("visibility", vis ? "visible" : "hidden");
+    if (!vis) return;
+    if (halo) set(halo, { cx: x, cy: y, r: r * 1.6 });
+    set(body, { cx: x, cy: y, r });
+    set(spec, { cx: x - r * 0.35, cy: y - r * 0.4, rx: r * 0.3, ry: r * 0.18, transform: `rotate(-32 ${x - r * 0.35} ${y - r * 0.4})` });
+  };
+}
+
+/* ---------- left half: object passing through a world (drawn as a sheet) ---------- */
+function schematic(svg, o) {
+  const defs = svg.querySelector("defs");
+  const { x0, w, s, id } = o;
+  const cx = x0 + w / 2, cy = 212;
+  const SA = 0.42, CA = Math.sqrt(1 - SA * SA), PH = (28 * Math.PI) / 180, cp = Math.cos(PH), sp = Math.sin(PH);
+  const pr = (x, y, z) => [cx + s * (x * cp + z * sp), cy - s * y * CA + s * (-x * sp + z * cp) * SA];
+  const g = el("g", null, svg);
+
+  txt(g, x0 + 16, 26, o.badge, "sv-badge" + (o.concept ? " concept" : ""));
+  txt(g, x0 + 16, 42, o.sub, "sv-sub");
+
+  const yTop = cy - s * P0 * CA - s - 6, yBot = cy + s * P0 * CA + s + 2;
+  el("line", { x1: cx, y1: yTop, x2: cx, y2: yBot, class: "axisline" }, g);
+  el("path", { d: `M${cx - 4},${yTop + 7} L${cx},${yTop} L${cx + 4},${yTop + 7}`, class: "axishead" }, g);
+  el("path", { d: `M${cx - 4},${yBot - 7} L${cx},${yBot} L${cx + 4},${yBot - 7}`, class: "axishead" }, g);
+  txt(g, cx - 8, yTop + 8, o.axis, "axislabel", { "text-anchor": "end" });
+
+  // mask: lower copy shows only where the upper copy does not
+  const mask = el("mask", { id: id + "-m", maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 640, height: 380 }, defs);
+  el("rect", { x: 0, y: 0, width: 640, height: 380, fill: "#fff" }, mask);
+  const mr = el("rect", { x: x0, y: 0, width: w, height: 0, fill: "#000" }, mask);
+  const me = el("ellipse", { cx, cy, rx: 0, ry: 0, fill: "#000" }, mask);
+  const lowG = el("g", { mask: `url(#${id}-m)` }, g);
+  const orbLow = makeOrb(lowG, o.rings, o.rings ? 0 : SA);
+
+  // the world sheet
+  const L = 2.0;
+  const C = [pr(-L, 0, -L), pr(L, 0, -L), pr(L, 0, L), pr(-L, 0, L)];
+  el("polygon", { points: C.map(c => c.map(v => v.toFixed(1)).join(",")).join(" "), class: "plane" }, g);
+  for (let i = -L + 0.5; i < L; i += 0.5) {
+    let a = pr(i, 0, -L), b = pr(i, 0, L);
+    el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "pgrid" }, g);
+    a = pr(-L, 0, i); b = pr(L, 0, i);
+    el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "pgrid" }, g);
+  }
+
+  // upper copy (above the sheet), clipped
+  const clip = el("clipPath", { id: id + "-c" }, defs);
+  const cr = el("rect", { x: x0, y: 0, width: w, height: 0 }, clip);
+  const ce = el("ellipse", { cx, cy, rx: 0, ry: 0 }, clip);
+  const upG = el("g", { "clip-path": `url(#${id}-c)` }, g);
+  const orbUp = makeOrb(upG, o.rings, o.rings ? 0 : SA);
+
+  const inter = el("ellipse", { cx, cy, rx: 0, ry: 0, class: "interdisk", filter: "url(#glow)" }, g);
+  const objLabel = txt(g, 0, 0, o.obj, "objlabel");
+  const objSub = o.objSub ? txt(g, 0, 0, o.objSub, "tiny teal") : null;
+
+  // legend
+  el("rect", { x: x0 + 16, y: 345, width: 14, height: 9, rx: 2, class: "plane", transform: `skewX(-20)`, "transform-origin": `${x0 + 23} 349` }, g);
+  txt(g, x0 + 38, 353, o.world, "tiny");
+  el("circle", { cx: x0 + 23, cy: 366, r: 5, fill: "url(#goldDisk)", stroke: "#ffd885" }, g);
+  txt(g, x0 + 38, 370, o.slice, "tiny gold");
+
+  return (pos, r, ph) => {
+    const y = cy - s * pos * CA;
+    orbLow(cx, y, s, ph); orbUp(cx, y, s, ph);
+    let h, rx = 0;
+    if (pos >= 1) h = 380; else if (pos <= -1) h = 0; else { h = cy; rx = s * r; }
+    set(cr, { height: h }); set(mr, { height: h });
+    set(ce, { rx, ry: rx * SA }); set(me, { rx, ry: rx * SA });
+    const rd = inContact(pos) ? Math.max(s * r, 2.4) : 0;
+    set(inter, { rx: rd, ry: rd ? Math.max(rd * SA, 1.8) : 0, visibility: rd ? "visible" : "hidden" });
+    const lx = cx + s + 9, ly = y - s * 0.55;
+    set(objLabel, { x: lx, y: ly });
+    if (objSub) set(objSub, { x: lx, y: ly + 13 });
+  };
+}
+
+function divider(svg, x) {
+  el("line", { x1: x, y1: 20, x2: x, y2: 360, class: "divider" }, svg);
+  el("circle", { cx: x, cy: 330, r: 12, fill: "#0b1733", stroke: "rgba(140,190,255,.3)" }, svg);
+  txt(svg, x, 334.5, "→", "", { "text-anchor": "middle", fill: "#ffc65a", "font-size": 13, "font-weight": 700 });
+}
+
+/* ---------- Panel 1 right: Flatland from above ---------- */
+function flatView(svg) {
+  const g = el("g", null, svg);
+  txt(g, 336, 26, "WHAT A FLATLANDER EXPERIENCES", "sv-badge gold");
+  txt(g, 336, 42, "Flatland seen from above — a view no Flatlander gets", "sv-sub");
+  const X = 486, Y = 174, SC = 78;
+  el("rect", { x: 362, y: 60, width: 250, height: 228, rx: 12, fill: "rgba(28,64,140,.32)", stroke: "rgba(140,195,255,.35)" }, g);
+  for (let x = 362 + 25; x < 612; x += 25) el("line", { x1: x, y1: 60, x2: x, y2: 288, class: "pgrid" }, g);
+  for (let y = 60 + 22.8; y < 288; y += 22.8) el("line", { x1: 362, y1: y, x2: 612, y2: y, class: "pgrid" }, g);
+  el("circle", { cx: X, cy: Y, r: SC, class: "ghost" }, g);
+  txt(g, X, Y - SC - 5, "largest possible slice: r = R", "tiny", { "text-anchor": "middle" });
+  const halo = el("circle", { cx: X, cy: Y, r: 0, fill: "url(#goldHalo)" }, g);
+  const disk = el("circle", { cx: X, cy: Y, r: 0, class: "interdisk", filter: "url(#glow)" }, g);
+  // a Flatlander
+  el("polygon", { points: `374,${Y - 10} 394,${Y} 374,${Y + 10}`, fill: "#a9b9ff", stroke: "#dfe6ff", "stroke-width": 1 }, g);
+  el("circle", { cx: 386, cy: Y, r: 1.8, fill: "#0b1733" }, g);
+  txt(g, 382, Y + 24, "Flatlander", "tiny", { "text-anchor": "middle" });
+  // their 1D eye-view
+  txt(g, 362, 308, "WHAT THE FLATLANDER'S EYE RECEIVES (1D)", "tiny", { "font-weight": 700, "letter-spacing": ".08em" });
+  el("rect", { x: 362, y: 316, width: 250, height: 12, rx: 6, fill: "#081430", stroke: "rgba(140,195,255,.3)" }, g);
+  const seg = el("rect", { x: X, y: 316, width: 0, height: 12, rx: 6, fill: "url(#goldLine)", filter: "url(#glow)" }, g);
+  txt(g, 487, 348, "A point, then a line that lengthens and shortens —", "cap", { "text-anchor": "middle" });
+  txt(g, 487, 362, "never \u201ca sphere\u201d.", "cap", { "text-anchor": "middle" });
+  return (pos, r) => {
+    const rd = inContact(pos) ? Math.max(SC * r, 2.4) : 0;
+    set(disk, { r: rd, visibility: rd ? "visible" : "hidden" });
+    set(halo, { r: rd * 1.5 });
+    set(seg, { x: X - Math.max(rd, rd ? 3 : 0), width: rd ? Math.max(2 * rd, 6) : 0 });
+  };
+}
+
+/* ---------- Panel 2 right: a ball in a room ---------- */
+function roomView(svg) {
+  const g = el("g", null, svg);
+  txt(g, 336, 26, "WHAT WE WOULD EXPERIENCE", "sv-badge gold");
+  txt(g, 336, 42, "An ordinary room in our 3D space", "sv-sub");
+  const X = 486, Y = 160, SC = 72;
+  el("rect", { x: 386, y: 60, width: 200, height: 192, fill: "rgba(28,60,125,.22)", stroke: "rgba(140,195,255,.28)" }, g);
+  el("polygon", { points: "386,252 586,252 636,352 336,352", fill: "url(#floorGrad)", stroke: "rgba(140,195,255,.3)" }, g);
+  for (let i = 1; i < 8; i++) {
+    const xb = 386 + (200 * i) / 8, xf = 336 + (300 * i) / 8;
+    el("line", { x1: xb, y1: 252, x2: xf, y2: 352, class: "pgrid" }, g);
+  }
+  [0.1, 0.24, 0.44, 0.7].forEach(f => {
+    const y = 252 + 100 * f, xl = 386 - 50 * f, xr = 586 + 50 * f;
+    el("line", { x1: xl, y1: y, x2: xr, y2: y, class: "pgrid" }, g);
+  });
+  el("line", { x1: 386, y1: 60, x2: 346, y2: 36, stroke: "rgba(140,195,255,.2)" }, g);
+  el("line", { x1: 586, y1: 60, x2: 626, y2: 36, stroke: "rgba(140,195,255,.2)" }, g);
+  el("circle", { cx: X, cy: Y, r: SC, class: "ghost" }, g);
+  txt(g, X, Y - SC - 5, "largest possible slice: r = R", "tiny", { "text-anchor": "middle" });
+  const shadow = el("ellipse", { cx: X, cy: 300, rx: 0, ry: 0, fill: "#000", filter: "url(#soft)" }, g);
+  const ball = makeGold(g, true);
+  const dot = el("circle", { cx: X, cy: Y, r: 2.6, fill: "#fff1c2", filter: "url(#glow)" }, g);
+  txt(g, 486, 372, "A ball appears in mid-air, grows, shrinks, and vanishes.", "cap", { "text-anchor": "middle" });
+  return (pos, r) => {
+    const rd = inContact(pos) ? SC * r : 0;
+    ball(X, Y, rd);
+    dot.setAttribute("visibility", inContact(pos) && rd < 3 ? "visible" : "hidden");
+    set(shadow, { rx: rd * 0.9, ry: rd * 0.17, opacity: 0.45 * Math.min(1, rd / SC + 0.2) });
+  };
+}
+
+/* ---------- Panel 3 right: a row of 3D slices along W ---------- */
+function rowView(svg) {
+  const g = el("g", null, svg);
+  txt(g, 266, 26, "THE 4D SLICE, SAMPLED IN 3D", "sv-badge gold");
+  txt(g, 266, 42, "Seven 3D slices of one 4D ball, at different W", "sv-sub");
+  const X = 445, Y = 196, DX = 48, SC = 24, U = DX * 4;
+  const W = [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75];
+  el("line", { x1: 262, y1: Y, x2: 630, y2: Y, stroke: "rgba(150,210,255,.35)", "stroke-width": 1 }, g);
+  el("path", { d: `M623,${Y - 4} L630,${Y} L623,${Y + 4}`, class: "axishead" }, g);
+  txt(g, 628, Y - 9, "W", "axislabel", { "text-anchor": "end" });
+  const labels = ["−¾R", "−½R", "−¼R", "0", "¼R", "½R", "¾R"];
+  W.forEach((w, i) => {
+    const x = X + w * U;
+    el("line", { x1: x, y1: Y - 3, x2: x, y2: Y + 3, stroke: "rgba(150,210,255,.5)" }, g);
+    txt(g, x, Y + 42, labels[i], "tiny", { "text-anchor": "middle" });
+  });
+  const env = el("ellipse", { cx: X, cy: Y, rx: 0, ry: 0, class: "envelope" }, g);
+  const balls = W.map(() => makeGold(g, true));
+  const dot = el("circle", { cx: X, cy: Y, r: 2.6, fill: "#fff1c2", filter: "url(#glow)" }, g);
+  el("circle", { cx: X, cy: Y, r: SC + 7, fill: "none", stroke: "rgba(67,229,214,.55)", "stroke-dasharray": "3 4" }, g);
+  el("line", { x1: X, y1: Y - SC - 7, x2: X, y2: Y - 52, stroke: "rgba(67,229,214,.45)" }, g);
+  txt(g, X, Y - 57, "W = 0 slice: exactly Panel 2's ball", "tiny teal", { "text-anchor": "middle" });
+  txt(g, 445, 286, "Like slices of one loaf: each sphere is a cross-section", "cap", { "text-anchor": "middle" });
+  txt(g, 445, 300, "of the same 4D ball. Slices between the samples exist too.", "cap", { "text-anchor": "middle" });
+  txt(g, 445, 324, "Dashed outline = the ball's round extent along W", "tiny gold", { "text-anchor": "middle" });
+  return (pos, r) => {
+    let n = 0;
+    W.forEach((w, i) => {
+      const rho = inContact(pos) ? sq(r * r - w * w) : 0;
+      if (rho > 0.002) n++;
+      balls[i](X + w * U, Y, rho * SC);
+    });
+    dot.setAttribute("visibility", inContact(pos) && r * SC < 3 ? "visible" : "hidden");
+    const on = inContact(pos) && r > 0.01;
+    set(env, { rx: r * U, ry: r * SC, visibility: on ? "visible" : "hidden" });
+    return n;
+  };
+}
+
+/* ---------- Panel 4 right: a W×V grid of 3D slices ---------- */
+function gridView(svg) {
+  const g = el("g", null, svg);
+  txt(g, 266, 26, "THE 5D SLICE, SAMPLED IN 3D", "sv-badge gold");
+  txt(g, 266, 42, "A grid of 3D slices: W across, V up", "sv-sub");
+  const X = 452, Y = 206, D = 36, SC = 17.5, U = D * 4;
+  const V = [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75];
+  V.forEach(v => {
+    el("line", { x1: X - 3 * D - 18, y1: Y - v * U, x2: X + 3 * D + 18, y2: Y - v * U, class: "pgrid" }, g);
+    el("line", { x1: X + v * U, y1: Y - 3 * D - 18, x2: X + v * U, y2: Y + 3 * D + 18, class: "pgrid" }, g);
+  });
+  el("rect", { x: X - 3 * D - 21, y: Y - 21, width: 6 * D + 42, height: 42, rx: 21, fill: "rgba(67,229,214,.05)", stroke: "rgba(67,229,214,.6)", "stroke-dasharray": "4 4" }, g);
+  txt(g, 630, 64, "Highlighted row (V = 0)", "tiny teal", { "text-anchor": "end" });
+  txt(g, 630, 77, "= Panel 3, exactly", "tiny teal", { "text-anchor": "end" });
+  const env = el("circle", { cx: X, cy: Y, r: 0, class: "envelope" }, g);
+  const cells = [];
+  V.forEach(v => V.forEach(w => cells.push({ w, v, f: makeGold(g, false) })));
+  const dot = el("circle", { cx: X, cy: Y, r: 2.6, fill: "#fff1c2", filter: "url(#glow)" }, g);
+  // axes labels
+  txt(g, 632, Y + 3 * D + 36, "W →", "axislabel", { "text-anchor": "end" });
+  [["−¾R", -0.75], ["0", 0], ["¾R", 0.75]].forEach(([l, w]) => txt(g, X + w * U, Y + 3 * D + 36, l, "tiny", { "text-anchor": "middle" }));
+  txt(g, X - 3 * D - 36, Y - 3 * D - 18, "V ↑", "axislabel", { "text-anchor": "middle" });
+  [["¾R", 0.75], ["0", 0], ["−¾R", -0.75]].forEach(([l, v]) => txt(g, X - 3 * D - 36, Y - v * U + 3, l, "tiny", { "text-anchor": "middle" }));
+  return (pos, r) => {
+    let n = 0;
+    const c = inContact(pos);
+    cells.forEach(({ w, v, f }) => {
+      const rho = c ? sq(r * r - w * w - v * v) : 0;
+      if (rho > 0.002) n++;
+      f(X + w * U, Y - v * U, rho * SC);
+    });
+    dot.setAttribute("visibility", c && r * SC < 3 ? "visible" : "hidden");
+    set(env, { r: r * U, visibility: c && r > 0.01 ? "visible" : "hidden" });
+    return n;
+  };
+}
+
+/* ---------- build the four stages ---------- */
+const svg1 = $("#svg1"), svg2 = $("#svg2"), svg3 = $("#svg3"), svg4 = $("#svg4");
+const L1 = schematic(svg1, { id: "s1", x0: 0, w: 320, s: 52, rings: 0, badge: "3D VIEW — THE WHOLE STORY", sub: "What we see from outside Flatland", axis: "z (up)", obj: "Sphere (3D)", world: "Sheet: Flatland, the entire 2D world", slice: "Gold: the circle inside Flatland" });
+divider(svg1, 320); const R1 = flatView(svg1);
+const L2 = schematic(svg2, { id: "s2", x0: 0, w: 320, s: 52, rings: 2, concept: true, badge: "◇ CONCEPTUAL PROJECTION", sub: "4D ball moving along W (drawn as \u201cup\u201d)", axis: "W", obj: "4D hypersphere", objSub: "(symbolic drawing)", world: "Sheet: our entire 3D universe", slice: "Gold: the 3D ball our universe contains" });
+divider(svg2, 320); const R2 = roomView(svg2);
+const L3 = schematic(svg3, { id: "s3", x0: 0, w: 250, s: 42, rings: 3, concept: true, badge: "◇ CONCEPTUAL PROJECTION", sub: "5D ball moving along V", axis: "V", obj: "5D hypersphere", objSub: "(symbolic)", world: "Sheet: an entire 4D world", slice: "Gold: its 4D slice (sampled →)" });
+divider(svg3, 250); const R3 = rowView(svg3);
+const L4 = schematic(svg4, { id: "s4", x0: 0, w: 250, s: 42, rings: 4, concept: true, badge: "◇ CONCEPTUAL PROJECTION", sub: "6D ball moving along U", axis: "U", obj: "6D hypersphere", objSub: "(symbolic)", world: "Sheet: an entire 5D world", slice: "Gold: its 5D slice (sampled →)" });
+divider(svg4, 250); const R4 = gridView(svg4);
+
+/* ---------- math chart ---------- */
+const chart = $("#chart");
+const CX0 = 54, CX1 = 618, CY0 = 24, CY1 = 206;
+const cxOf = p => CX0 + ((P0 - p) / (2 * P0)) * (CX1 - CX0);
+const cyOf = v => CY1 - v * (CY1 - CY0);
+[0, 0.5, 1].forEach(v => {
+  el("line", { x1: CX0, y1: cyOf(v), x2: CX1, y2: cyOf(v), class: "pgrid" }, chart);
+  txt(chart, CX0 - 8, cyOf(v) + 3, v ? (v === 1 ? "max" : "½") : "0", "tiny", { "text-anchor": "end" });
+});
+[[1, "first contact"], [0, "maximum"], [-1, "final contact"]].forEach(([p, l]) => {
+  el("line", { x1: cxOf(p), y1: CY0 - 6, x2: cxOf(p), y2: CY1, stroke: "rgba(255,198,90,.25)", "stroke-dasharray": "3 4" }, chart);
+  txt(chart, cxOf(p), CY1 + 16, l, "tiny", { "text-anchor": "middle" });
+});
+txt(chart, CX1, CY1 + 34, "time →", "tiny", { "text-anchor": "end" });
+const curves = [[1, "#ffc65a", 2.4, 1], [2, "#7ff2e6", 1.6, 0.95], [3, "#43c9e5", 1.6, 0.85], [4, "#5a9cf0", 1.6, 0.85], [5, "#9a83f5", 1.6, 0.85]];
+const dots = [];
+curves.forEach(([k, col, wdt, op]) => {
+  let d = "";
+  for (let i = 0; i <= 260; i++) {
+    const p = P0 - (2 * P0 * i) / 260;
+    const v = Math.pow(sq(1 - p * p), k);
+    d += (i ? "L" : "M") + cxOf(p).toFixed(1) + "," + cyOf(v).toFixed(1);
+  }
+  el("path", { d, fill: "none", stroke: col, "stroke-width": wdt, opacity: op }, chart);
+  dots.push([k, el("circle", { r: 4, fill: col, stroke: "#050a18", "stroke-width": 1.5 }, chart)]);
+});
+const cursor = el("line", { y1: CY0 - 6, y2: CY1, stroke: "rgba(232,238,251,.6)", "stroke-width": 1 }, chart);
+
+/* ---------- narration ---------- */
+const NARR = [
+  "The object hasn't arrived. It already exists — just a short distance away, along a direction the observers cannot point to. To them, there is simply nothing.",
+  "First contact! The object touches the world at a single spot. Out of nowhere, a point appears.",
+  "More of the object is passing through, so the slice grows. Nothing approaches from left, right or above — it is arriving through the world, from a direction outside it.",
+  "Maximum: the object's centre lies inside the world. The slice is as large as it can ever be: r = R.",
+  "The object is leaving along its hidden direction. The slice shrinks — again, without moving anywhere the observers could follow.",
+  "Final contact: only a single point remains…",
+  "…and it's gone. The object still exists, now on the far side of the world. Observers would swear it vanished into thin air."
+];
+function phaseOf(pos) {
+  if (pos > 1 + 1e-6) return 0;
+  if (pos < -1 - 1e-6) return 6;
+  if (Math.abs(pos - 1) < 0.025) return 1;
+  if (Math.abs(pos + 1) < 0.025) return 5;
+  if (Math.abs(pos) < 0.035) return 3;
+  return pos > 0 ? 2 : 4;
+}
+const seeText = (ph, noun) => ["nothing", "a point", "growing " + noun, "largest " + noun, "shrinking " + noun, "a point", "nothing"][ph];
+
+/* ---------- render ---------- */
+const phEls = [...document.querySelectorAll("#phases .ph")];
+const narrEl = $("#narr");
+const ids = ["gPos", "gR", "p1d", "p1r", "p1s", "p2d", "p2r", "p2s", "p3d", "p3r", "p3s", "p4d", "p4r", "p4s", "p1f", "p2f", "p3f", "p4f", "timeRead"];
+const E = {}; ids.forEach(i => (E[i] = document.getElementById(i)));
+const scrub = $("#scrub");
+let lastPhase = -1;
+const put = (e, v) => { if (e.textContent !== v) e.textContent = v; };
+
+function render() {
+  const pos = P0 - 2 * P0 * S.t;
+  const r = inContact(pos) ? sq(1 - pos * pos) : 0;
+  const ph = S.ph;
+  L1(pos, r, ph); R1(pos, r);
+  L2(pos, r, ph); R2(pos, r);
+  L3(pos, r, ph); const n3 = R3(pos, r);
+  L4(pos, r, ph); const n4 = R4(pos, r);
+
+  const P = sgn(pos) + " R", RR = fmt(r) + " R";
+  put(E.gPos, P); put(E.gR, RR);
+  put(E.p1d, P); put(E.p2d, P); put(E.p3d, P); put(E.p4d, P);
+  put(E.p1r, RR); put(E.p2r, RR); put(E.p3r, RR); put(E.p4r, RR);
+  const phase = phaseOf(pos);
+  put(E.p1s, seeText(phase, "circle"));
+  put(E.p2s, seeText(phase, "ball"));
+  put(E.p3s, n3 + " of 7");
+  put(E.p4s, n4 + " of 49");
+
+  const d2 = (pos * pos).toFixed(3);
+  const none = "no real slice (d² > R²): nothing is there";
+  const rr = fmt(r);
+  put(E.p1f, inContact(pos) ? `r = √(1 − ${d2}) = ${rr} R` : `z² = ${d2} > R² → ${none}`);
+  put(E.p2f, inContact(pos) ? `r = √(1 − ${d2}) = ${rr} R` : `w² = ${d2} > R² → ${none}`);
+  put(E.p3f, inContact(pos)
+    ? `r = √(1 − ${d2}) = ${rr} R  ·  ρ(w=0) = ${rr},  ρ(±½R) = ${r * r > 0.25 ? `√(${(r * r).toFixed(3)} − 0.25) = ${fmt(sq(r * r - 0.25))} R` : "none (w² > r²)"}`
+    : `v² = ${d2} > R² → ${none}`);
+  put(E.p4f, inContact(pos)
+    ? `r = √(1 − ${d2}) = ${rr} R  ·  slices where w² + v² < ${(r * r).toFixed(3)}  ·  ρ(½R, ½R) = ${r * r > 0.5 ? fmt(sq(r * r - 0.5)) + " R" : "none (w² + v² > r²)"}`
+    : `u² = ${d2} > R² → ${none}`);
+
+  if (phase !== lastPhase) {
+    phEls.forEach((e, i) => { e.classList.toggle("act", i === phase); e.classList.toggle("done", i < phase); });
+    narrEl.textContent = NARR[phase];
+    lastPhase = phase;
+  }
+
+  const x = cxOf(pos);
+  set(cursor, { x1: x, x2: x });
+  dots.forEach(([k, c]) => set(c, { cx: x, cy: cyOf(Math.pow(r, k)) }));
+
+  put(E.timeRead, (S.t * DUR).toFixed(1) + " s / " + DUR.toFixed(1) + " s");
+  if (!S.dragging) scrub.value = Math.round(S.t * 10000);
+  scrub.style.setProperty("--p", (S.t * 100).toFixed(2) + "%");
+}
+
+/* ---------- controls ---------- */
+const playBtn = $("#playBtn"), playIcon = $("#playIcon"), playLabel = $("#playLabel");
+function setPlaying(p) {
+  S.playing = p;
+  playLabel.textContent = p ? "Pause" : "Play";
+  playBtn.setAttribute("aria-label", p ? "Pause" : "Play");
+  playIcon.innerHTML = p
+    ? '<rect x="3" y="2" width="3.6" height="12" rx="1"/><rect x="9.4" y="2" width="3.6" height="12" rx="1"/>'
+    : '<path d="M4 2.2v11.6c0 .6.7 1 1.2.6l8.4-5.8a.75.75 0 0 0 0-1.2L5.2 1.6C4.7 1.2 4 1.6 4 2.2z"/>';
+}
+function togglePlay() { if (!S.playing && S.t >= 1) S.t = 0; setPlaying(!S.playing); }
+function step(dir) { setPlaying(false); S.t = Math.min(1, Math.max(0, S.t + dir / (DUR * 30))); render(); }
+function restart() { S.t = 0; setPlaying(true); }
+function jump(k) { S.t = KEY[k]; setPlaying(false); render(); }
+
+playBtn.addEventListener("click", togglePlay);
+$("#restartBtn").addEventListener("click", restart);
+$("#backBtn").addEventListener("click", () => step(-1));
+$("#fwdBtn").addEventListener("click", () => step(1));
+const loopBtn = $("#loopBtn");
+loopBtn.addEventListener("click", () => {
+  S.loop = !S.loop;
+  loopBtn.classList.toggle("on", S.loop);
+  loopBtn.setAttribute("aria-pressed", S.loop);
+});
+document.querySelectorAll("#speedSeg button").forEach(b => b.addEventListener("click", () => {
+  S.speed = parseFloat(b.dataset.speed);
+  document.querySelectorAll("#speedSeg button").forEach(x => x.classList.toggle("act", x === b));
+}));
+document.querySelectorAll("#jumpSeg button").forEach(b => b.addEventListener("click", () => jump(b.dataset.jump)));
+document.querySelectorAll("#modeSeg button").forEach(b => b.addEventListener("click", () => {
+  document.body.classList.toggle("math-mode", b.dataset.mode === "math");
+  document.querySelectorAll("#modeSeg button").forEach(x => x.classList.toggle("act", x === b));
+  if (b.dataset.mode === "math") $("#mathbox").open = true;
+}));
+scrub.addEventListener("pointerdown", () => { S.dragging = true; setPlaying(false); });
+window.addEventListener("pointerup", () => { S.dragging = false; });
+scrub.addEventListener("input", () => { setPlaying(false); S.t = scrub.value / 10000; render(); });
+scrub.addEventListener("change", () => { S.dragging = false; });
+
+// timeline marks
+[["mk1", KEY.first], ["mk2", KEY.max], ["mk3", KEY.last]].forEach(([id, t]) => {
+  document.getElementById(id).style.left = `calc(9px + (100% - 18px) * ${t})`;
+});
+
+window.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+  else if (e.key === "Home") { e.preventDefault(); restart(); }
+  else if (e.key === "1") jump("first");
+  else if (e.key === "2") jump("max");
+  else if (e.key === "3") jump("last");
+});
+
+/* ---------- main loop ---------- */
+let last = null;
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (S.playing && !S.dragging) {
+    S.t += (dt * S.speed) / DUR;
+    S.ph += dt * S.speed;
+    if (S.t >= 1) {
+      if (S.loop) S.t -= 1;
+      else { S.t = 1; setPlaying(false); }
+    }
+  }
+  render();
+  requestAnimationFrame(frame);
+}
+setPlaying(true);
+render();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

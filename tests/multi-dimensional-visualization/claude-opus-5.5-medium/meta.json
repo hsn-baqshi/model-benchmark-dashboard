@@ -1,0 +1,23 @@
+{
+  "modelId": "claude-opus-5.5-medium",
+  "result": "10/10",
+  "sub": "owner score",
+  "score": 10,
+  "max": 10,
+  "time": null,
+  "timeUnit": "min",
+  "timeLabel": "build",
+  "tokens": null,
+  "errors": 0,
+  "cost": null,
+  "screenshot": "tests/multi-dimensional-visualization/claude-opus-5.5-medium/result.png",
+  "link": "tests/multi-dimensional-visualization/claude-opus-5.5-medium/result.html",
+  "details": [],
+  "stats": [
+    {
+      "label": "Deliverable size",
+      "value": "62 KB"
+    }
+  ],
+  "notes": "Passing Through Dimensions build added for Claude Opus 5.5 Medium reasoning. Owner-scored 10/10, tied head-to-head with DeepSeek 1214 Max."
+}

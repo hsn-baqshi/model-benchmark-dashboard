@@ -1,8 +1,8 @@
 {
   "modelId": "flash-nothink",
-  "result": "9/10",
-  "sub": "checks passed",
-  "score": 9,
+  "result": "7/10",
+  "sub": "owner score",
+  "score": 7,
   "max": 10,
   "time": 28.9,
   "timeUnit": "min",
@@ -82,5 +82,5 @@
       "value": "69 KB"
     }
   ],
-  "notes": ""
+  "notes": " Score lowered by 1 point after the DeepSeek 1214 Max (10) and Claude Opus 5.5 (9) builds were added."
 }
